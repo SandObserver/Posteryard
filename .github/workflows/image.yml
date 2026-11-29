@@ -45,7 +45,7 @@ jobs:
         run: |
           docker run -d --name posteryard --user 99:100 --read-only --tmpfs /tmp --tmpfs /data:uid=99,gid=100 --cap-drop ALL \
             -e TMDB_API_KEY=example -e PLEX_URL=http://127.0.0.1:9 -e PLEX_TOKEN=example \
-            -e WEBHOOK_SECRET=example posteryard:ci
+            posteryard:ci
           for _ in $(seq 30); do
             state=$(docker inspect --format '{{.State.Health.Status}}' posteryard)
             [ "$state" = healthy ] && break

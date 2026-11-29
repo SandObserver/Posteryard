@@ -232,12 +232,3 @@ def require_server(cfg: Config) -> None:
         )
     if not all(servers[chosen[0]]):
         raise ConfigError(f"{chosen[0][0]} and {chosen[0][1]} are both required")
-
-
-def require_service(cfg: Config) -> None:
-    require_server(cfg)
-    if not cfg.webhook_secret:
-        raise ConfigError(
-            "WEBHOOK_SECRET is required to run the service. Set it to any long random text,"
-            " such as the output of openssl rand -hex 16"
-        )

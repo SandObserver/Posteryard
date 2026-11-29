@@ -56,7 +56,6 @@ services:
       - PLEX_URL=http://192.168.1.10:32400
       - PLEX_TOKEN=your-plex-token
       # Any long random text: openssl rand -hex 16
-      - WEBHOOK_SECRET=any-long-random-text
       # The daily pass runs at DAILY_AT in this time zone
       - TZ=America/New_York
       - DRY_RUN=true
@@ -90,7 +89,6 @@ docker run -d --name posteryard --restart unless-stopped \
   -e TMDB_API_KEY=your-tmdb-api-key \
   -e PLEX_URL=http://192.168.1.10:32400 \
   -e PLEX_TOKEN=your-plex-token \
-  -e WEBHOOK_SECRET=any-long-random-text \
   -e TZ=America/New_York -e DRY_RUN=true \
   -v ./data:/data -p 8000:8000 \
   ghcr.io/sandobserver/posteryard:latest
@@ -110,12 +108,12 @@ When you like them, change `DRY_RUN=true` to `false` in `compose.yml` and run `d
 
 Two more steps are worth it:
 
-- **New titles right away.** With Plex Pass, add `http://SERVER-IP:8000/webhook/YOUR-WEBHOOK-SECRET` under **Settings > Webhooks**. Without it, new titles get posters within 15 minutes.
+- **New titles right away.** With Plex Pass, add `WEBHOOK_SECRET=` and any long random text to `compose.yml`, such as the output of `openssl rand -hex 16`. Then add `http://SERVER-IP:8000/webhook/YOUR-WEBHOOK-SECRET` under **Settings > Webhooks**. Without it, new titles get posters within 15 minutes.
 - **One poster tool at a time.** Turn off poster overlays in other tools, such as Kometa, or the two overwrite each other.
 
 ## Unraid
 
-Open **Apps**, search for **Posteryard** and choose **Install**. Fill in the TMDB API key, the Plex URL and token, and a webhook secret. Previews land in `/mnt/user/appdata/posteryard/previews`. The webhook port is `8098`. Use it in place of `8000` in every webhook address, such as `http://UNRAID-IP:8098/webhook/YOUR-WEBHOOK-SECRET` for Plex. The template runs as Unraid's `nobody` user (`--user=99:100`) with the same lockdown as the compose file, and restarts the container after a crash.
+Open **Apps**, search for **Posteryard** and choose **Install**. Fill in the TMDB API key and the Plex URL and token. Previews land in `/mnt/user/appdata/posteryard/previews`. For the webhook, also fill in **Webhook Secret**. The webhook port is `8098`. Use it in place of `8000` in every webhook address, such as `http://UNRAID-IP:8098/webhook/YOUR-WEBHOOK-SECRET` for Plex. The template runs as Unraid's `nobody` user (`--user=99:100`) with the same lockdown as the compose file, and restarts the container after a crash.
 
 To go live, open the container's **Edit** screen, set **Dry Run** to `false` and choose **Apply**. The container's **Logs** show progress.
 
@@ -128,14 +126,13 @@ curl -fsSL -o /boot/config/plugins/dockerMan/templates-user/my-Posteryard.xml \
 
 ## Settings
 
-Every setting except the first four has a default. Add a line under `environment:` only to change one. The [landing page](https://posteryard.sandobserver.com/#settings) builds these lines for you.
+Every setting except the first three has a default. Add a line under `environment:` only to change one. The [landing page](https://posteryard.sandobserver.com/#settings) builds these lines for you.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
 | `TMDB_API_KEY` | A free key from [TMDB](https://www.themoviedb.org/settings/api), under **Settings**, **API**. The API Read Access Token works too. | |
 | `PLEX_URL` | Your Plex server's address on the network, such as `http://192.168.1.10:32400`. Not `localhost`. Leave it empty for Jellyfin or Emby. | |
 | `PLEX_TOKEN` | Your [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). Leave it empty for Jellyfin or Emby. | |
-| `WEBHOOK_SECRET` | Any long random text, such as the output of `openssl rand -hex 16`. It is part of the webhook address. | |
 | `DRY_RUN` | `true` saves previews and changes nothing on your server. `false` uploads the images and locks them. | `true` |
 | `LIBRARIES` | Libraries to manage, separated by commas, named as your server shows them. Movie and TV libraries only. `PLEX_LIBRARIES` works too. | `Movies,TV Shows` |
 | `ONLY_RATING_KEYS` | Limit Posteryard to a few titles, for a first test. [Rating keys](docs/commands.md#rating-keys) separated by commas. A show includes its seasons and episodes. Service collections are left alone. | |
@@ -163,6 +160,7 @@ Every setting except the first four has a default. Add a line under `environment
 | `NOTIFY_EVENTS` | Which alerts are sent: `problems`, `new` and `summary`. | `problems` |
 | `HEARTBEAT_URL` | An address Posteryard calls every minute while healthy, such as an Uptime Kuma push URL. | |
 | `SWEEP_MINUTES` | Minutes between checks for new and changed titles. | `15` |
+| `WEBHOOK_SECRET` | Turns on the webhook, for new titles right away. Any long random text, such as the output of `openssl rand -hex 16`. It is part of the webhook address. Empty turns the webhook off. | |
 | `DAILY_AT` | Time of the daily full pass, as `HH:MM` in your `TZ`. | `04:15` |
 | `LOG_LEVEL` | `debug`, `info`, `warning` or `error`. | `info` |
 | `LISTEN_PORT` | Port inside the container. If you change it, change the right side of `ports:` too. | `8000` |
