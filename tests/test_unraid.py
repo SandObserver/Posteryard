@@ -55,9 +55,8 @@ def test_the_template_defaults_start_the_service() -> None:
         "TMDB_API_KEY": "example",
         "PLEX_URL": "http://127.0.0.1:32400",
         "PLEX_TOKEN": "example",
-        "WEBHOOK_SECRET": "example",
     }
-    config.require_service(config.load(env))
+    config.require_server(config.load(env))
 
 
 def test_the_template_matches_the_image_and_the_readme() -> None:

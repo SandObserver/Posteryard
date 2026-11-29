@@ -740,7 +740,7 @@ class Service:
 
     def handler(self) -> type[BaseHTTPRequestHandler]:  # noqa: C901
         service = self
-        webhook_path = f"/webhook/{self.cfg.webhook_secret}"
+        webhook_path = f"/webhook/{self.cfg.webhook_secret}" if self.cfg.webhook_secret else None
 
         class Handler(BaseHTTPRequestHandler):
             timeout = 10
@@ -773,7 +773,10 @@ class Service:
                 self.end_headers()
 
             def do_POST(self) -> None:
-                if not hmac.compare_digest(self.path.split("?")[0].encode(), webhook_path.encode()):
+                # Do not accept a webhook without a secret. The address would then be open to anyone.
+                if webhook_path is None or not hmac.compare_digest(
+                    self.path.split("?")[0].encode(), webhook_path.encode()
+                ):
                     self._reply(404, {"error": "not found"})
                     return
                 raw_length = self.headers.get("Content-Length") or "0"
@@ -824,7 +827,10 @@ class Service:
             ("Schedule", f"new items every {cfg.sweep_minutes} min, full check daily at {cfg.daily_at:%H:%M}"),
             ("Alerts", alerts),
             ("Heartbeat", "on" if cfg.heartbeat_url else "off"),
-            ("Webhook", f":{cfg.listen_port} in the container"),
+            (
+                "Webhook",
+                f":{cfg.listen_port} in the container" if cfg.webhook_secret else "off, WEBHOOK_SECRET is empty",
+            ),
             ("Data", str(cfg.data_dir)),
             ("Help", hints.DOCS),
         ]

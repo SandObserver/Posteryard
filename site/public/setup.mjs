@@ -35,7 +35,6 @@ function compose(x) {
       - TMDB_API_KEY=${V('your-tmdb-api-key')}
       - ${x.url[0]}=${V(x.url[1])}
       - ${x.key[0]}=${V(x.key[1])}
-      - WEBHOOK_SECRET=${V('any-long-random-text')}
       - TZ=${V('America/New_York')}
       - DRY_RUN=true
     volumes:
@@ -51,7 +50,6 @@ docker run -d --name posteryard --restart unless-stopped \\
   -e TMDB_API_KEY=${V('your-tmdb-api-key')} \\
   -e ${x.url[0]}=${V(x.url[1])} \\
   -e ${x.key[0]}=${V(x.key[1])} \\
-  -e WEBHOOK_SECRET=${V('any-long-random-text')} \\
   -e TZ=${V('America/New_York')} -e DRY_RUN=true \\
   -v ${V(DATA)}:/data -p 8000:8000 \\
   ghcr.io/sandobserver/posteryard:latest`;

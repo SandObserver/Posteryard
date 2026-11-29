@@ -633,6 +633,23 @@ def test_the_webhook_server_answers_malformed_requests(tmp_path: Path) -> None:
         server.server_close()
 
 
+def test_the_webhook_is_off_without_a_secret(tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), service.handler())
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    good = b'{"event": "library.new", "Metadata": {"ratingKey": "7"}}'
+    try:
+        for path in ("/webhook/", "/webhook", "/webhook/x"):
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+            connection.request("POST", path, good, {"Content-Type": "application/json"})
+            assert connection.getresponse().status == 404
+            connection.close()
+        assert queued(service) == []
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 def test_status_explains_health(tmp_path: Path) -> None:
     service = make_service(tmp_path)
     status = service.status()
@@ -1156,6 +1173,7 @@ def test_the_startup_block_lists_the_settings(tmp_path: Path) -> None:
     assert lines[1].startswith("  Posteryard ")
     assert "  Server     Plex, libraries Movies, TV Shows" in lines
     assert "  Alerts     off, NOTIFY_URLS is empty" in lines
+    assert "  Webhook    off, WEBHOOK_SECRET is empty" in make_service(tmp_path).banner().splitlines()
     assert not any(line.startswith("  Mode") for line in lines)
     assert any(line.startswith("  Mode") for line in make_service(tmp_path).banner().splitlines())
 

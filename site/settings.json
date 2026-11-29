@@ -63,7 +63,7 @@
     "JELLYFIN_API_KEY": "install block",
     "EMBY_URL": "install block",
     "EMBY_API_KEY": "install block",
-    "WEBHOOK_SECRET": "install block",
+    "WEBHOOK_SECRET": "New titles right away step",
     "DRY_RUN": "install block",
     "LISTEN_PORT": "ports: in the compose file",
     "DATA_DIR": "volumes: in the compose file",
