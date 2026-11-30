@@ -85,7 +85,7 @@
       /* Plex for Apple TV, TV Shows library grid. Sizes are fractions of a 2000 px wide capture. */
       .tv-band { padding: 8px 0 0; }
       .tv { max-width: 1160px; margin: 0 auto; padding: 0 max(var(--gut), env(safe-area-inset-right, 0px)) 0 max(var(--gut), env(safe-area-inset-left, 0px)); }
-      .bezel { background: #141416; border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 0; border-radius: 26px 26px 0 0; padding: 12px 12px 0; box-shadow: 0 -2px 60px rgba(0, 0, 0, 0.5); }
+      .bezel { container-type: inline-size; background: #141416; border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 0; border-radius: 26px 26px 0 0; padding: 12px 12px 0; box-shadow: 0 -2px 60px rgba(0, 0, 0, 0.5); }
       .screen { container-type: inline-size; position: relative; aspect-ratio: 5 / 2; overflow: hidden; border-radius: 14px 14px 0 0;
         background: radial-gradient(90% 70% at 70% 0%, #26282a 0%, #141414 55%, #0b0b0b 100%); }
       .grid { position: absolute; left: 7cqw; top: 5cqw; display: grid; grid-template-columns: repeat(6, 12.5cqw); column-gap: 2.2cqw; row-gap: 2.6cqw; }
@@ -102,6 +102,8 @@
 
       @container (max-width: 640px) {
         .grid { position: static; padding: 6cqw 4cqw 6cqw; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 4cqw; row-gap: 5cqw; }
+        .show:nth-child(n+7) { display: none; }
+        .screen { aspect-ratio: 100 / 92; }
         .art { border-radius: 2cqw; }
         .count { min-width: 7cqw; height: 6.5cqw; padding: 0 1.6cqw; border-radius: 0 2cqw 0 2cqw; font-size: 3.4cqw; }
         .count svg { width: 3cqw; height: 3cqw; }
@@ -232,7 +234,7 @@
         .hero p { font-size: 15.5px; margin-top: 16px; }
         .btn { min-height: 46px; padding: 8px 20px; font-size: 15px; }
         .bezel { border-radius: 18px 18px 0 0; padding: 7px 7px 0; }
-        .screen { aspect-ratio: 100 / 92; border-radius: 10px 10px 0 0; }
+        .screen { border-radius: 10px 10px 0 0; }
         .band h2 { font-size: 26px; }
         .code pre code { font-size: 12px; }
         .foot { gap: 14px; }
@@ -432,6 +434,7 @@
         const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>';
         const sortKey = (title) => title.toLowerCase().replace(/^the /, "");
         const kind = Math.random() < 0.5 ? "movie" : "tv";
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
         const picks = pool
           .filter((p) => p.kind === kind)
           .map((p) => [Math.random(), p])
@@ -449,9 +452,11 @@
           const img = new Image(400, 600);
           img.alt = "";
           img.decoding = "async";
+          if (i >= 6) img.loading = "lazy";
           img.srcset = `/img/posters/${p.id}-240.webp 240w, /img/posters/${p.id}.webp 400w`;
-          img.sizes = "(max-width: 600px) 30vw, 145px";
+          img.sizes = "(max-width: 722px) 28vw, (max-width: 1180px) 12vw, 145px";
           img.src = `/img/posters/${p.id}.webp`;
+          if (!reduce && !img.complete) img.addEventListener("load", () => img.animate({ opacity: [0, 1] }, { duration: 240, easing: "ease-out" }), { once: true });
           art.append(img);
           const roll = Math.random();
           if (kind === "tv" || roll < 0.25) {
