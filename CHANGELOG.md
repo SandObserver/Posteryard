@@ -10,10 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Make `WEBHOOK_SECRET` optional. Without it, Posteryard starts with the webhook off and checks for new titles every `SWEEP_MINUTES`. A secret that is set works as before.
 - Load only the hero posters a phone shows on the landing page, size them to the screen on tablets, and fade in posters that arrive late.
+- Scale the landing page's text with the browser's font size setting, and resize its headline smoothly with the window.
 
 ### Fixed
 
 - Stop the landing page's TV picture cutting off posters on screens 601 to 722 px wide.
+- Show a plain tile in place of a broken-image icon when a landing page poster fails to load.
 
 ## [0.10.6] - 2026-11-28
 
