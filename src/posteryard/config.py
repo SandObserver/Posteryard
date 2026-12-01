@@ -1,5 +1,6 @@
 import os
 import re
+import zoneinfo
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import time
@@ -71,6 +72,7 @@ class Config:
     apple_art: bool = False
     text_check: bool = True
     live_tv: bool = False
+    regions_from: str = ""
 
     @property
     def preview_dir(self) -> Path:
@@ -108,6 +110,39 @@ def _int(env: Mapping[str, str], name: str, default: int, low: int, high: int) -
 
 def _list(env: Mapping[str, str], name: str, default: str = "") -> tuple[str, ...]:
     return tuple(part.strip() for part in env.get(name, default).split(",") if part.strip())
+
+
+def tz_country(tz: str) -> str | None:
+    name = tz.strip().removeprefix(":")
+    for root in map(Path, zoneinfo.TZPATH):
+        try:
+            lines = (root / "zone.tab").read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        zones = {cols[2]: cols[0] for line in lines if not line.startswith("#") and len(cols := line.split("\t")) > 2}
+        if name not in zones:
+            try:
+                links = (root / "tzdata.zi").read_text(encoding="utf-8").splitlines()
+            except OSError:
+                links = []
+            name = next(
+                (cols[1] for line in links if len(cols := line.split()) == 3 and cols[0] == "L" and cols[2] == name),
+                name,
+            )
+        return zones.get(name)
+    return None
+
+
+def _regions(env: Mapping[str, str]) -> tuple[tuple[str, ...], str]:
+    if regions := _list(env, "STREAMING_REGIONS"):
+        return tuple(r.upper() for r in regions), "set by STREAMING_REGIONS"
+    tz = env.get("TZ", "").strip()
+    if not tz:
+        return ("US",), "TZ is empty"
+    country = tz_country(tz)
+    if country is None:
+        return ("US",), f"TZ {tz} has no country"
+    return tuple(dict.fromkeys((country, "US"))), f"from TZ {tz}"
 
 
 def _accessibility(env: Mapping[str, str]) -> frozenset[Badge]:
@@ -176,6 +211,7 @@ def load(env: Mapping[str, str] = os.environ) -> Config:
     libraries = _list(env, library_setting, "Movies,TV Shows")
     if not libraries:
         raise ConfigError(f"{library_setting} needs at least one library name")
+    regions, regions_from = _regions(env)
     return Config(
         tmdb_api_key=tmdb_api_key,
         plex_url=env.get("PLEX_URL", "").strip().rstrip("/"),
@@ -185,7 +221,8 @@ def load(env: Mapping[str, str] = os.environ) -> Config:
         emby_url=env.get("EMBY_URL", "").strip().rstrip("/"),
         emby_api_key=env.get("EMBY_API_KEY", "").strip(),
         maintainerr_url=env.get("MAINTAINERR_URL", "").strip().rstrip("/"),
-        regions=tuple(r.upper() for r in _list(env, "STREAMING_REGIONS", "US")),
+        regions=regions,
+        regions_from=regions_from,
         quality=QualityMinimums(
             video=_choice(env, "QUALITY_MIN_VIDEO", "2160", VideoLevel),
             hdr=_choice(env, "QUALITY_MIN_HDR", "hdr10", HdrLevel),

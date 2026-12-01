@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Look up streaming services in the country of your `TZ` first, then the US, when `STREAMING_REGIONS` is empty. A set `STREAMING_REGIONS` works as before. The startup log shows the countries in use. Posters outside the US can change their streaming mark once.
 - Make `WEBHOOK_SECRET` optional. Without it, Posteryard starts with the webhook off and checks for new titles every `SWEEP_MINUTES`. A secret that is set works as before.
 - Load only the hero posters a phone shows on the landing page, size them to the screen on tablets, and fade in posters that arrive late.
 - Scale the landing page's text with the browser's font size setting, and resize its headline smoothly with the window.

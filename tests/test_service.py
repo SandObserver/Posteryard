@@ -1173,6 +1173,7 @@ def test_the_startup_block_lists_the_settings(tmp_path: Path) -> None:
     assert lines[1].startswith("  Posteryard ")
     assert "  Server     Plex, libraries Movies, TV Shows" in lines
     assert "  Alerts     off, NOTIFY_URLS is empty" in lines
+    assert "  Region     US, TZ is empty" in lines
     assert "  Webhook    off, WEBHOOK_SECRET is empty" in make_service(tmp_path).banner().splitlines()
     assert not any(line.startswith("  Mode") for line in lines)
     assert any(line.startswith("  Mode") for line in make_service(tmp_path).banner().splitlines())
