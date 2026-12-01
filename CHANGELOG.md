@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Make `WEBHOOK_SECRET` optional. Without it, Posteryard starts with the webhook off and checks for new titles every `SWEEP_MINUTES`. A secret that is set works as before.
+- Name the server's movie and TV libraries and the `LIBRARIES` line to set when a library name does not match.
 - Load only the hero posters a phone shows on the landing page, size them to the screen on tablets, and fade in posters that arrive late.
 - Scale the landing page's text with the browser's font size setting, and resize its headline smoothly with the window.
 
