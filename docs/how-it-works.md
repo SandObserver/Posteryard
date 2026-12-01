@@ -19,7 +19,7 @@ The service mark and season number are black or white, whichever reads better wh
 For a movie or show, Posteryard tries these sources in order and uses the first clean picture:
 
 1. TMDB's textless posters.
-2. With `APPLE_ART=true`, the key art from the title's Apple TV page. It is found through the title's Apple TV id on Wikidata, in the store of your first `STREAMING_REGIONS` country. Apple can change its pages without notice.
+2. With `APPLE_ART=true`, the key art from the title's Apple TV page. It is found through the title's Apple TV id on Wikidata, in the store of your first streaming country. Apple can change its pages without notice.
 3. TMDB backdrops.
 4. With `FANART_API_KEY`, fanart.tv's posters, then its backdrops. fanart.tv also fills in a missing title logo.
 
@@ -39,7 +39,7 @@ With `MAINTAINERR_URL`, a title in a Maintainerr collection that deletes after a
 
 ## Streaming service
 
-The streaming service is the first subscription, free or ad-supported offer in `STREAMING_REGIONS`, from TMDB's watch provider data by [JustWatch](https://www.justwatch.com). Posteryard goes through the countries in order and takes the first offer it finds. Stores, live TV, cable on-demand services such as Spectrum On Demand, and add-on channels sold through Amazon, Apple TV or Roku are skipped. When that service's mark is left out, the poster has no mark; Posteryard does not move on to the next offer.
+The streaming service is the first subscription, free or ad-supported offer in `STREAMING_REGIONS`, from TMDB's watch provider data by [JustWatch](https://www.justwatch.com). Posteryard goes through the countries in order and takes the first offer it finds. With `STREAMING_REGIONS` empty, the countries are the one of your `TZ`, then the US. A `TZ` with no country, such as `UTC`, gives the US only. The startup log shows the countries in the `Region` row. Stores, live TV, cable on-demand services such as Spectrum On Demand, and add-on channels sold through Amazon, Apple TV or Roku are skipped. When that service's mark is left out, the poster has no mark; Posteryard does not move on to the next offer.
 
 Built-in marks: Netflix, Prime Video, Apple TV, Disney+, HBO Max, Hulu, Paramount+, Peacock, YouTube, Crave, Crunchyroll, Tubi, Pluto TV, Starz, MUBI, Viaplay, Sky, NOW, RTL+, Movistar Plus+, Channel 4 and ADN. Any other service gets its TMDB network logo in one colour, such as Exxen, SkyShowtime, U-NEXT, JioHotstar, BINGE, discovery+ or Shudder. When TMDB has no such logo, or the logo would turn into a block or loose specks in one colour, the mark is cut from the service's TMDB icon. When the icon would too, the poster has no mark.
 

@@ -823,6 +823,7 @@ class Service:
         rows = [
             ("Server", f"{self.server.name}, libraries {', '.join(cfg.libraries)}"),
             ("Art", ", ".join(art)),
+            ("Region", ", then ".join(cfg.regions) + (f", {cfg.regions_from}" if cfg.regions_from else "")),
             ("Extras", ", ".join(extras) or "none"),
             ("Schedule", f"new items every {cfg.sweep_minutes} min, full check daily at {cfg.daily_at:%H:%M}"),
             ("Alerts", alerts),

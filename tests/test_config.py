@@ -1,3 +1,4 @@
+import zoneinfo
 from datetime import time
 from pathlib import Path
 
@@ -117,3 +118,41 @@ def test_poster_options() -> None:
         load({"TMDB_API_KEY": "example", "QUALITY_ACCESSIBILITY": "sdh,braille"})
     with pytest.raises(ConfigError, match="LOGO_LANGUAGES"):
         load({"TMDB_API_KEY": "example", "LOGO_LANGUAGES": "french"})
+
+
+@pytest.fixture
+def zones(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    (tmp_path / "zone.tab").write_text(
+        "# comment\nGB\t+513030-0000731\tEurope/London\nUS\t+404251-0740023\tAmerica/New_York\n"
+    )
+    (tmp_path / "tzdata.zi").write_text("Z Europe/London 0 E GMT/BST\nL Europe/London GB\nL Etc/UTC UTC\n")
+    monkeypatch.setattr(zoneinfo, "TZPATH", (str(tmp_path / "missing"), str(tmp_path)))
+    return tmp_path
+
+
+@pytest.mark.usefixtures("zones")
+@pytest.mark.parametrize(
+    ("tz", "regions", "source"),
+    [
+        ("Europe/London", ("GB", "US"), "from TZ Europe/London"),
+        (":Europe/London", ("GB", "US"), "from TZ :Europe/London"),
+        ("GB", ("GB", "US"), "from TZ GB"),
+        ("America/New_York", ("US",), "from TZ America/New_York"),
+        ("UTC", ("US",), "TZ UTC has no country"),
+        ("", ("US",), "TZ is empty"),
+    ],
+)
+def test_regions_come_from_the_time_zone(tz: str, regions: tuple[str, ...], source: str) -> None:
+    cfg = load({"TMDB_API_KEY": "a", "TZ": tz})
+    assert (cfg.regions, cfg.regions_from) == (regions, source)
+
+
+@pytest.mark.usefixtures("zones")
+def test_set_regions_win_over_the_time_zone() -> None:
+    cfg = load({"TMDB_API_KEY": "a", "TZ": "Europe/London", "STREAMING_REGIONS": "de, us"})
+    assert (cfg.regions, cfg.regions_from) == (("DE", "US"), "set by STREAMING_REGIONS")
+
+
+def test_regions_fall_back_to_the_us_without_zone_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(zoneinfo, "TZPATH", ())
+    assert load({"TMDB_API_KEY": "a", "TZ": "Europe/London"}).regions == ("US",)
