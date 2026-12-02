@@ -9,3 +9,8 @@ def plain(text: str) -> str:
 
 def slug(text: str, length: int) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:length]
+
+
+def preview_name(key: str, target: str, title: str) -> str:
+    name = slug(title, 60).strip("-")
+    return f"{key}-{target}-{name}.jpg" if name else f"{key}-{target}.jpg"

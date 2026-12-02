@@ -80,10 +80,36 @@ def make(tmp_path: Path, **env: str) -> tuple[Worker, MoviePlex, Store, Alerts]:
 def test_dry_run_writes_previews_once(tmp_path: Path) -> None:
     worker, plex, _, _ = make(tmp_path)
     assert worker.process("1") == Outcome.PREVIEW
-    assert (tmp_path / "previews" / "1-poster.jpg").exists()
-    assert (tmp_path / "previews" / "1-art.jpg").exists()
+    assert sorted(p.name for p in (tmp_path / "previews").iterdir()) == [
+        "1-art-example-movie.jpg", "1-poster-example-movie.jpg"
+    ]  # fmt: skip
     assert worker.process("1") == Outcome.UNCHANGED
     assert plex.uploads == []
+
+
+def test_preview_replaces_only_its_own_older_files(tmp_path: Path) -> None:
+    worker, _, store, _ = make(tmp_path)
+    previews = tmp_path / "previews"
+    previews.mkdir()
+    store.previewed("1", "art", "Old Title", "stale")
+    for name in ("1-poster.jpg", "1-art-old-title.jpg", "1-poster-my-notes.jpg", "12-poster.jpg", "1-thumb.jpg"):
+        (previews / name).write_bytes(b"old")
+    assert worker.process("1") == Outcome.PREVIEW
+    assert sorted(p.name for p in previews.iterdir()) == [
+        "1-art-example-movie.jpg", "1-poster-example-movie.jpg", "1-poster-my-notes.jpg", "1-thumb.jpg", "12-poster.jpg"
+    ]  # fmt: skip
+
+
+def test_preview_follows_a_renamed_title_without_drawing_again(tmp_path: Path) -> None:
+    worker, plex, store, _ = make(tmp_path)
+    assert worker.process("1") == Outcome.PREVIEW
+    previews = tmp_path / "previews"
+    plex.items["1"] = Item(**{**MOVIE, "title": "Renamed Movie"})
+    assert worker.process("1") == Outcome.UNCHANGED
+    assert sorted(p.name for p in previews.iterdir()) == ["1-art-renamed-movie.jpg", "1-poster-renamed-movie.jpg"]
+    record = store.get("1", "art")
+    assert record is not None
+    assert record.title == "Renamed Movie"
 
 
 def test_rest_frees_images_and_keeps_results(tmp_path: Path) -> None:
