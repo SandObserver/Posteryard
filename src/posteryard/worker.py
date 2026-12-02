@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from PIL import Image
 
-from posteryard import custom_art, hints, http, memory, ocr, overrides, pipeline, service_collections
+from posteryard import custom_art, hints, http, memory, ocr, overrides, pipeline, service_collections, titles
 from posteryard.config import Config, EpisodeMode
 from posteryard.encode import JPEG_QUALITY, jpeg, made_here
 from posteryard.maintainerr import Maintainerr
@@ -313,6 +313,21 @@ class Worker:
             redo = True
         return redo
 
+    def _save_preview(self, plan: pipeline.Plan, image: Image.Image, record: Record | None) -> None:
+        folder, key, target = self.cfg.preview_dir, plan.rating_key, plan.target
+        folder.mkdir(parents=True, exist_ok=True)
+        name = titles.preview_name(key, target, plan.name)
+        for old in {f"{key}-{target}.jpg", titles.preview_name(key, target, record.title if record else "")} - {name}:
+            (folder / old).unlink(missing_ok=True)
+        image.convert("RGB").save(folder / name, quality=JPEG_QUALITY)
+
+    def _retitle_preview(self, plan: pipeline.Plan, record: Record) -> None:
+        key, target = plan.rating_key, plan.target
+        old = self.cfg.preview_dir / titles.preview_name(key, target, record.title)
+        if old.exists():
+            old.replace(self.cfg.preview_dir / titles.preview_name(key, target, plan.name))
+        self.store.retitle(key, target, plan.name)
+
     def _apply(self, plan: pipeline.Plan, item: Item, force: bool) -> Outcome:  # noqa: C901
         key, target, noun = plan.rating_key, plan.target, NOUNS[plan.target]
         record = self.store.get(key, target)
@@ -334,6 +349,8 @@ class Worker:
                 return Outcome.MANUAL
         done = (Status.PREVIEW, Status.UPLOADED) if self.cfg.dry_run else (Status.UPLOADED,)
         if record and record.status in done and record.fingerprint == plan.fingerprint and not force:
+            if self.cfg.dry_run and record.status == Status.PREVIEW and record.title != plan.name:
+                self._retitle_preview(plan, record)
             return Outcome.UNCHANGED
         if self.ctx.sources.apple_unavailable and not force and record and record.status == Status.UPLOADED:
             # An empty fingerprint is a failed lock. The caller drops the retry after this outcome.
@@ -344,8 +361,7 @@ class Worker:
             return Outcome.UNCHANGED
         image = plan.draw()
         if self.cfg.dry_run:
-            self.cfg.preview_dir.mkdir(parents=True, exist_ok=True)
-            image.convert("RGB").save(self.cfg.preview_dir / f"{key}-{target}.jpg", quality=JPEG_QUALITY)
+            self._save_preview(plan, image, record)
             # Keep the record of an upload. Going live again must still see posters changed by hand.
             if not uploaded:
                 self.store.previewed(key, target, plan.name, plan.fingerprint)

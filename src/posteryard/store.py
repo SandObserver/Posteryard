@@ -196,6 +196,9 @@ class Store:
         self._upsert(rating_key, target, title=title, fingerprint=fingerprint, status=Status.PREVIEW,
                      failures=0, last_error="")  # fmt: skip
 
+    def retitle(self, rating_key: str, target: str, title: str) -> None:
+        self._upsert(rating_key, target, title=title)
+
     def manual(self, rating_key: str, target: str, title: str) -> None:
         self._upsert(rating_key, target, title=title, status=Status.MANUAL)
 

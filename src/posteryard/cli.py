@@ -289,7 +289,7 @@ def _preview_jobs(
             else:
                 plans = pipeline.plan_tmdb(ctx, tmdb_ref[0], tmdb_ref[1], args.season)
             for plan in plans:
-                path = out_dir / f"{plan.rating_key}-{plan.target}-{titles.slug(plan.name, 60)}.jpg"
+                path = out_dir / titles.preview_name(plan.rating_key, plan.target, plan.name)
                 plan.draw().convert("RGB").save(path, quality=JPEG_QUALITY)
                 print(f"{path}  {plan.name}  ({'; '.join(plan.notes)})")
             memory.release()

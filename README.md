@@ -100,7 +100,7 @@ To go live, run `docker rm -f posteryard` and the same command with `DRY_RUN=fal
 
 ### 3. Check the preview
 
-Plex is not changed yet. Posteryard saves each poster to `data/previews`, such as `5646-poster.jpg`. Open a few to check them. `docker logs -f posteryard` shows progress.
+Plex is not changed yet. Posteryard saves each poster to `data/previews`, such as `5646-poster-the-office.jpg`. Open a few to check them. `docker logs -f posteryard` shows progress.
 
 ### 4. Go live
 
