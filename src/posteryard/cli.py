@@ -360,6 +360,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912
     try:
         cfg = config.load()
         _set_log_level(cfg.log_level)
+        if args.command != "health":
+            for name, match in config.misspelled():
+                log.warning("setting not known, ignored", extra={"setting": name, "did_you_mean": match})
         if args.command in ("serve", "art", "forget", "find", "restore", "why"):
             config.require_server(cfg)
     except config.ConfigError as exc:

@@ -1,10 +1,12 @@
+import ast
 import zoneinfo
 from datetime import time
 from pathlib import Path
 
 import pytest
 
-from posteryard.config import ConfigError, EpisodeMode, load, require_server
+from posteryard import config
+from posteryard.config import ConfigError, EpisodeMode, load, misspelled, require_server
 from posteryard.quality import AudioLevel, Badge, HdrLevel, VideoLevel
 
 
@@ -156,3 +158,34 @@ def test_set_regions_win_over_the_time_zone() -> None:
 def test_regions_fall_back_to_the_us_without_zone_data(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(zoneinfo, "TZPATH", ())
     assert load({"TMDB_API_KEY": "a", "TZ": "Europe/London"}).regions == ("US",)
+
+
+def test_a_misspelled_setting_names_the_setting() -> None:
+    env = {
+        "PLEX_TOKN": "a",
+        "plex_url": "b",
+        "DRY-RUN": "c",
+        "TMDB_API_KEY": "d",
+        "PATH": "e",
+        "PUID": "f",
+        "PLEX_UID": "g",
+    }
+    assert misspelled(env) == [("DRY-RUN", "DRY_RUN"), ("PLEX_TOKN", "PLEX_TOKEN"), ("plex_url", "PLEX_URL")]
+
+
+def test_every_setting_read_is_a_known_name() -> None:
+    read = set()
+    for node in ast.walk(ast.parse(Path(config.__file__).read_text())):
+        if not isinstance(node, ast.Call):
+            continue
+        args = [ast.unparse(arg) for arg in node.args]
+        if isinstance(node.func, ast.Attribute) and ast.unparse(node.func.value) == "env":
+            name = node.args[0]
+        elif "env" in args[:-1]:
+            name = node.args[args.index("env") + 1]
+        else:
+            continue
+        if isinstance(name, ast.Constant):
+            read.add(name.value)
+    assert len(read) > 30
+    assert read <= config.NAMES

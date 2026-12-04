@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Warn at startup about a setting name that looks misspelled, such as `PLEX_TOKN`, and name the setting it looks like. Posteryard ignores a setting it does not know.
+
 ### Changed
 
 - Look up streaming services in the country of your `TZ` first, then the US, when `STREAMING_REGIONS` is empty. A set `STREAMING_REGIONS` works as before. The startup log shows the countries in use. Posters outside the US can change their streaming mark once.

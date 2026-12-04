@@ -85,6 +85,14 @@ def test_preview_warns_when_text_shaping_is_missing(
     assert ("cannot load FriBiDi" in capsys.readouterr().err) is not shaping
 
 
+def test_a_misspelled_setting_is_named_at_startup(
+    run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DRYRUN", "false")
+    run(["preview"])
+    assert 'msg="setting not known, ignored" setting=DRYRUN did_you_mean=DRY_RUN' in capsys.readouterr().out
+
+
 def test_test_alert_needs_a_service(run: Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(["test-alert"]) == 1
     assert "NOTIFY_URLS" in capsys.readouterr().err
