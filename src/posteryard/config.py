@@ -14,6 +14,7 @@ from posteryard.quality import ACCESSIBILITY, AudioLevel, Badge, HdrLevel, Quali
 TRUE = frozenset({"1", "true", "yes", "on"})
 FALSE = frozenset({"0", "false", "no", "off"})
 LINKED = re.compile(r"_(PORT|HOST)(_|$)")
+SYSTEM_V = frozenset({"CET", "MET", "EET", "WET", "EST", "MST", "HST", "EST5EDT", "CST6CDT", "MST7MDT", "PST8PDT"})
 CLOCK = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 SECRETS = (
     "TMDB_API_KEY", "FANART_API_KEY", "PLEX_TOKEN", "JELLYFIN_API_KEY", "EMBY_API_KEY", "WEBHOOK_SECRET",
@@ -124,6 +125,8 @@ def _list(env: Mapping[str, str], name: str, default: str = "") -> tuple[str, ..
 
 def tz_country(tz: str) -> str | None:
     name = tz.strip().removeprefix(":")
+    if name in SYSTEM_V:
+        return None
     for root in map(Path, zoneinfo.TZPATH):
         try:
             lines = (root / "zone.tab").read_text(encoding="utf-8").splitlines()

@@ -126,8 +126,11 @@ def test_poster_options() -> None:
 def zones(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (tmp_path / "zone.tab").write_text(
         "# comment\nGB\t+513030-0000731\tEurope/London\nUS\t+404251-0740023\tAmerica/New_York\n"
+        "BE\t+5050+00420\tEurope/Brussels\n"
     )
-    (tmp_path / "tzdata.zi").write_text("Z Europe/London 0 E GMT/BST\nL Europe/London GB\nL Etc/UTC UTC\n")
+    (tmp_path / "tzdata.zi").write_text(
+        "Z Europe/London 0 E GMT/BST\nL Europe/London GB\nL Europe/Brussels CET\nL Etc/UTC UTC\n"
+    )
     monkeypatch.setattr(zoneinfo, "TZPATH", (str(tmp_path / "missing"), str(tmp_path)))
     return tmp_path
 
@@ -141,6 +144,7 @@ def zones(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         ("GB", ("GB", "US"), "from TZ GB"),
         ("America/New_York", ("US",), "from TZ America/New_York"),
         ("UTC", ("US",), "TZ UTC has no country"),
+        ("CET", ("US",), "TZ CET has no country"),
         ("", ("US",), "TZ is empty"),
     ],
 )
