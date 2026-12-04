@@ -1,3 +1,4 @@
+import difflib
 import os
 import re
 import zoneinfo
@@ -12,12 +13,21 @@ from posteryard.quality import ACCESSIBILITY, AudioLevel, Badge, HdrLevel, Quali
 
 TRUE = frozenset({"1", "true", "yes", "on"})
 FALSE = frozenset({"0", "false", "no", "off"})
+LINKED = re.compile(r"_(PORT|HOST)(_|$)")
 CLOCK = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 SECRETS = (
     "TMDB_API_KEY", "FANART_API_KEY", "PLEX_TOKEN", "JELLYFIN_API_KEY", "EMBY_API_KEY", "WEBHOOK_SECRET",
     "NOTIFY_URLS", "HEARTBEAT_URL",
 )  # fmt: skip
 REMOVED_NTFY = ("NTFY_URL", "NTFY_TOPIC", "NTFY_TOKEN", "NTFY_TOKEN_FILE")
+NAMES = frozenset({
+    *SECRETS, *(f"{name}_FILE" for name in SECRETS), *REMOVED_NTFY,
+    "PLEX_URL", "JELLYFIN_URL", "EMBY_URL", "MAINTAINERR_URL", "STREAMING_REGIONS", "TZ",
+    "QUALITY_MIN_VIDEO", "QUALITY_MIN_HDR", "QUALITY_MIN_AUDIO", "QUALITY_ACCESSIBILITY", "STATUS_LABELS",
+    "EPISODE_THUMBNAILS", "LOGO_LANGUAGES", "PREFER_WORDMARK", "COLLECTION_POSTERS", "SERVICE_COLLECTIONS",
+    "DATA_DIR", "LIBRARIES", "PLEX_LIBRARIES", "DRY_RUN", "ONLY_RATING_KEYS", "SWEEP_MINUTES", "DAILY_AT",
+    "NOTIFY_EVENTS", "LISTEN_PORT", "LOG_LEVEL", "APPLE_ART", "TEXT_CHECK", "LIVE_TV",
+})  # fmt: skip
 
 
 class ConfigError(Exception):
@@ -252,6 +262,17 @@ def load(env: Mapping[str, str] = os.environ) -> Config:
         text_check=_bool(env, "TEXT_CHECK", default=True),
         live_tv=_bool(env, "LIVE_TV", default=False),
     )
+
+
+def misspelled(env: Mapping[str, str] = os.environ) -> list[tuple[str, str]]:
+    found = []
+    for name in sorted(env):
+        if name in NAMES or LINKED.search(name):
+            continue
+        for match in difflib.get_close_matches(name.upper().replace("-", "_"), NAMES, 1, 0.8):
+            if not env.get(match, "").strip() and not env.get(f"{match}_FILE", "").strip():
+                found.append((name, match))
+    return found
 
 
 def require_server(cfg: Config) -> None:

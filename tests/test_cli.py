@@ -85,6 +85,25 @@ def test_preview_warns_when_text_shaping_is_missing(
     assert ("cannot load FriBiDi" in capsys.readouterr().err) is not shaping
 
 
+def test_a_misspelled_setting_is_named_at_startup(
+    run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DRYRUN", "false")
+    run(["preview"])
+    assert 'msg="setting not known, ignored" setting=DRYRUN did_you_mean=DRY_RUN' in capsys.readouterr().out
+
+
+def test_a_misspelled_key_is_named_before_the_missing_key_error(
+    run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("TMDB_API_KEY")
+    monkeypatch.setenv("TMDB_APIKEY", "example")
+    assert run(["preview"]) == 2
+    out = capsys.readouterr()
+    assert "setting=TMDB_APIKEY did_you_mean=TMDB_API_KEY" in out.out
+    assert "TMDB_API_KEY is required" in out.err
+
+
 def test_test_alert_needs_a_service(run: Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(["test-alert"]) == 1
     assert "NOTIFY_URLS" in capsys.readouterr().err
