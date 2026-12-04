@@ -13,6 +13,7 @@ from posteryard.quality import ACCESSIBILITY, AudioLevel, Badge, HdrLevel, Quali
 
 TRUE = frozenset({"1", "true", "yes", "on"})
 FALSE = frozenset({"0", "false", "no", "off"})
+LINKED = re.compile(r"_(PORT|HOST)(_|$)")
 CLOCK = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 SECRETS = (
     "TMDB_API_KEY", "FANART_API_KEY", "PLEX_TOKEN", "JELLYFIN_API_KEY", "EMBY_API_KEY", "WEBHOOK_SECRET",
@@ -266,8 +267,11 @@ def load(env: Mapping[str, str] = os.environ) -> Config:
 def misspelled(env: Mapping[str, str] = os.environ) -> list[tuple[str, str]]:
     found = []
     for name in sorted(env):
-        if name not in NAMES and (match := difflib.get_close_matches(name.upper().replace("-", "_"), NAMES, 1, 0.8)):
-            found.append((name, match[0]))
+        if name in NAMES or LINKED.search(name):
+            continue
+        for match in difflib.get_close_matches(name.upper().replace("-", "_"), NAMES, 1, 0.8):
+            if not env.get(match, "").strip() and not env.get(f"{match}_FILE", "").strip():
+                found.append((name, match))
     return found
 
 

@@ -173,6 +173,13 @@ def test_a_misspelled_setting_names_the_setting() -> None:
     assert misspelled(env) == [("DRY-RUN", "DRY_RUN"), ("PLEX_TOKN", "PLEX_TOKEN"), ("plex_url", "PLEX_URL")]
 
 
+def test_a_name_beside_its_setting_or_from_a_container_link_is_not_misspelled() -> None:
+    env = {"TMDB_API_KEY": "a", "TVDB_API_KEY": "b", "JELLYFIN_PORT": "c", "MAINTAINERR_PORT_6246_TCP": "d"}
+    assert misspelled(env) == []
+    assert misspelled({"TMDB_API_KEY_FILE": "/run/secrets/tmdb", "TMDB_KEY": "a"}) == []
+    assert misspelled({"TMDB_KEY": "a"}) == [("TMDB_KEY", "TMDB_API_KEY")]
+
+
 def test_every_setting_read_is_a_known_name() -> None:
     read = set()
     for node in ast.walk(ast.parse(Path(config.__file__).read_text())):
