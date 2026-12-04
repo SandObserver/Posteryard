@@ -21,8 +21,9 @@ Only the first title with a cause shows the hint. When many titles fail for the 
 
 | Message or reason | What to do |
 | --- | --- |
-| `library not found` | One name in `LIBRARIES` is not on the server. Use the names exactly as the sidebar shows them. |
-| `Plex has no movie or TV library named ...` | Set `LIBRARIES` to the library names exactly as the Plex sidebar shows them. |
+| `library not found` | One name in `LIBRARIES` is not on the server. `server_libraries` lists the server's movie and TV libraries. Copy the `LIBRARIES` line from `hint`, or keep only the names you want. |
+| `has no movie or TV library named ...` | No name in `LIBRARIES` is on the server. The message lists the server's movie and TV libraries and the `LIBRARIES` line to set. |
+| `has no movie or TV library` | The server has no movie or TV library. Add one on the server. |
 | `not matched to TMDB, match it in ... to get a poster` | The title is unmatched, or matched by an agent without TMDB, IMDb or TVDB ids, such as HAMA. Posteryard skips it until it is matched. In Plex, choose **Fix Match** or **Refresh Metadata**. In Jellyfin and Emby, choose **Identify**. |
 | `TMDB has no textless art for ...` | TMDB has no usable art yet. Set `FANART_API_KEY` to try fanart.tv too, use `art set` with your own image, or add the `posteryard-ignore` label. |
 | `error_type=server_unreachable` | Posteryard cannot reach the server. Check `PLEX_URL`, `JELLYFIN_URL` or `EMBY_URL` from inside the container: `docker exec posteryard python -c "import urllib.request; urllib.request.urlopen('http://192.168.1.10:32400/identity')"`. A host name such as `jellyfin` works only when both containers share a Docker network. Otherwise use the server's IP address. |

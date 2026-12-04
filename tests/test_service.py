@@ -485,6 +485,20 @@ def test_no_matching_library_stops_the_pass_and_keeps_records(tmp_path: Path) ->
     assert queued(service) == []
 
 
+def test_no_matching_library_names_the_server_libraries(tmp_path: Path) -> None:
+    cfg = config.load({"TMDB_API_KEY": "example", "DATA_DIR": str(tmp_path), "LIBRARIES": "Films"})
+    with pytest.raises(LookupError) as found:
+        start(cfg, SweepPlex()).connect()
+    assert str(found.value) == (
+        "Plex has no movie or TV library named Films. Its movie and TV libraries are Movies. "
+        "Set LIBRARIES=Movies to manage every movie and TV library"
+    )
+    empty = SweepPlex()
+    empty.sections = lambda: []  # type: ignore[method-assign]
+    with pytest.raises(LookupError, match=r"^Plex has no movie or TV library$"):
+        start(cfg, empty).connect()
+
+
 def test_a_full_pass_rechecks_unlisted_items_instead_of_forgetting_them(tmp_path: Path) -> None:
     service = make_service(tmp_path)
     service.store.manual("5", "poster", "Example")
@@ -1165,6 +1179,8 @@ def test_a_missing_library_is_named(tmp_path: Path, caplog: pytest.LogCaptureFix
     connected, missing = caplog.records
     assert vars(connected)["libraries"] == "Movies"
     assert (missing.getMessage(), vars(missing)["library"]) == ("library not found", "TV Shows")
+    assert vars(missing)["server_libraries"] == "Movies"
+    assert vars(missing)["hint"] == "Set LIBRARIES=Movies to manage every movie and TV library"
 
 
 def test_the_startup_block_lists_the_settings(tmp_path: Path) -> None:

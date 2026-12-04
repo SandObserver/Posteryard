@@ -379,12 +379,24 @@ class Service:
             kinds = (*kinds, "collection")
         return kinds
 
+    def _media_libraries(self) -> list[str]:
+        return [str(s.get("title")) for s in self.server.sections() if s.get("type") in KINDS]
+
+    @staticmethod
+    def _library_hint(media: list[str]) -> str:
+        return f"Set LIBRARIES={','.join(media)} to manage every movie and TV library"
+
     def _sections(self) -> list[Item]:
         sections = [
             s for s in self.server.sections() if s.get("title") in self.cfg.libraries and s.get("type") in KINDS
         ]
         if not sections:
-            raise LookupError(f"{self.server.name} has no movie or TV library named {', '.join(self.cfg.libraries)}")
+            if not (media := self._media_libraries()):
+                raise LookupError(f"{self.server.name} has no movie or TV library")
+            raise LookupError(
+                f"{self.server.name} has no movie or TV library named {', '.join(self.cfg.libraries)}. "
+                f"Its movie and TV libraries are {', '.join(media)}. {self._library_hint(media)}"
+            )
         return sections
 
     def _keys(self, items: Iterable[Item]) -> list[str]:
@@ -671,8 +683,17 @@ class Service:
     def connect(self) -> None:
         found = [str(s.get("title")) for s in self._sections()]
         log.info("media server connected", extra={"server": self.server.name, "libraries": ", ".join(found)})
-        for missing in [name for name in self.cfg.libraries if name not in found]:
-            log.warning("library not found", extra={"library": missing, "server": self.server.name})
+        if missing := [name for name in self.cfg.libraries if name not in found]:
+            media = self._media_libraries()
+            log.warning(
+                "library not found",
+                extra={
+                    "library": ", ".join(missing),
+                    "server": self.server.name,
+                    "server_libraries": ", ".join(media),
+                    "hint": self._library_hint(media),
+                },
+            )
         self._connected = True
 
     def heartbeat(self) -> None:
