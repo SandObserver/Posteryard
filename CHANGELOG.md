@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
 ### Added
 
 - Warn at startup about a setting name that looks misspelled, such as `PLEX_TOKN`, and name the setting it looks like. Posteryard ignores a setting it does not know.
@@ -568,7 +570,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Add the `posteryard forget` command.
 - Add the Docker image.
 
-[Unreleased]: https://github.com/SandObserver/Posteryard/compare/v0.10.6...HEAD
+[Unreleased]: https://github.com/SandObserver/Posteryard/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/SandObserver/Posteryard/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/SandObserver/Posteryard/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/SandObserver/Posteryard/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/SandObserver/Posteryard/compare/v0.10.3...v0.10.4
