@@ -25,7 +25,7 @@ Differences from Plex:
 
 ## Emby
 
-Posteryard works with Emby instead of Plex. It is tested on Emby 4.10.1. Emby Premiere is not needed.
+Posteryard works with Emby instead of Plex. It is tested on Emby 4.10.2. Emby Premiere is not needed.
 
 1. In the Emby dashboard, open **API Keys**, add a key named `Posteryard`, and copy it.
 2. In the compose file, replace `PLEX_URL` and `PLEX_TOKEN` with `EMBY_URL=http://192.168.1.10:8096` and `EMBY_API_KEY=your-key`. Set only one server.
