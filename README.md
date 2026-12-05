@@ -55,8 +55,7 @@ services:
       # Plex's network address. Not localhost.
       - PLEX_URL=http://192.168.1.10:32400
       - PLEX_TOKEN=your-plex-token
-      # Any long random text: openssl rand -hex 16
-      # The daily pass runs at DAILY_AT in this time zone
+      # Sets the daily pass time and the streaming country
       - TZ=America/New_York
       - DRY_RUN=true
     volumes:
@@ -77,6 +76,8 @@ docker compose up -d
 ```
 
 Posteryard runs as user 1000 and writes only to `./data` and `/tmp`. To run it as another user, such as `568:568` on TrueNAS, add `user: "568:568"` under `posteryard:` in `compose.yml`, or `--user 568:568` to `docker run`, and give that user ownership of `./data`.
+
+On a machine with 2 GB of memory or less, such as a Raspberry Pi, add `TEXT_CHECK=false`. Posteryard then uses about 350 MB less memory.
 
 <details>
 <summary>Without Compose</summary>
@@ -126,7 +127,7 @@ curl -fsSL -o /boot/config/plugins/dockerMan/templates-user/my-Posteryard.xml \
 
 ## Settings
 
-Every setting except the first three has a default. Add a line under `environment:` only to change one. The [landing page](https://posteryard.sandobserver.com/#settings) builds these lines for you.
+Only `TMDB_API_KEY` and your server's address and key are required. Every other setting has a default. Add a line under `environment:` only to change one. The [landing page](https://posteryard.sandobserver.com/#settings) builds these lines for you.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
