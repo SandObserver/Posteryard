@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Warn at startup when `PLEX_LIBRARIES` is set. Rename it to `LIBRARIES` and keep its value. The old name stops working in 0.13.0.
+
 ## [0.11.0] - 2026-12-05
 
 ### Added
