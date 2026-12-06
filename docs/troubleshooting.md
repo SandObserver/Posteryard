@@ -22,6 +22,7 @@ Only the first title with a cause shows the hint. When many titles fail for the 
 | Message or reason | What to do |
 | --- | --- |
 | `setting not known, ignored` | A setting name is misspelled, so Posteryard uses the default. Rename the setting to the name in `did_you_mean`. |
+| `setting renamed, the old name stops working in ...` | The setting in `setting` has a new name. Rename it to the name in `use` and keep its value. |
 | `library not found` | One name in `LIBRARIES` is not on the server. `server_libraries` lists the server's movie and TV libraries. Copy the `LIBRARIES` line from `hint`, or keep only the names you want. |
 | `has no movie or TV library named ...` | No name in `LIBRARIES` is on the server. The message lists the server's movie and TV libraries and the `LIBRARIES` line to set. |
 | `has no movie or TV library` | The server has no movie or TV library. Add one on the server. |

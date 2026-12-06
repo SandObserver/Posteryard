@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from posteryard import config
-from posteryard.config import ConfigError, EpisodeMode, load, misspelled, require_server
+from posteryard.config import ConfigError, EpisodeMode, load, misspelled, renamed, require_server
 from posteryard.quality import AudioLevel, Badge, HdrLevel, VideoLevel
 
 
@@ -200,3 +200,13 @@ def test_every_setting_read_is_a_known_name() -> None:
             read.add(name.value)
     assert len(read) > 30
     assert read <= config.NAMES
+
+
+def test_an_old_setting_name_gives_the_new_one() -> None:
+    assert renamed({"PLEX_LIBRARIES": "Movies"}) == [("PLEX_LIBRARIES", "LIBRARIES", "0.13.0")]
+    assert renamed({"LIBRARIES": "Movies", "PLEX_LIBRARIES": " "}) == []
+
+
+def test_a_misspelled_old_name_suggests_the_new_one() -> None:
+    assert misspelled({"PLEX_LIBRARYS": "Movies"}) == [("PLEX_LIBRARYS", "LIBRARIES")]
+    assert misspelled({"PLEX_LIBRARYS": "Movies", "LIBRARIES": "Movies"}) == []

@@ -21,6 +21,7 @@ SECRETS = (
     "NOTIFY_URLS", "HEARTBEAT_URL",
 )  # fmt: skip
 REMOVED_NTFY = ("NTFY_URL", "NTFY_TOPIC", "NTFY_TOKEN", "NTFY_TOKEN_FILE")
+RENAMED = {"PLEX_LIBRARIES": ("LIBRARIES", "0.13.0")}
 NAMES = frozenset({
     *SECRETS, *(f"{name}_FILE" for name in SECRETS), *REMOVED_NTFY,
     "PLEX_URL", "JELLYFIN_URL", "EMBY_URL", "MAINTAINERR_URL", "STREAMING_REGIONS", "TZ",
@@ -273,9 +274,14 @@ def misspelled(env: Mapping[str, str] = os.environ) -> list[tuple[str, str]]:
         if name in NAMES or LINKED.search(name):
             continue
         for match in difflib.get_close_matches(name.upper().replace("-", "_"), NAMES, 1, 0.8):
-            if not env.get(match, "").strip() and not env.get(f"{match}_FILE", "").strip():
-                found.append((name, match))
+            current = RENAMED[match][0] if match in RENAMED else match
+            if not any(env.get(known, "").strip() for known in (match, current, f"{match}_FILE")):
+                found.append((name, current))
     return found
+
+
+def renamed(env: Mapping[str, str] = os.environ) -> list[tuple[str, str, str]]:
+    return [(old, new, until) for old, (new, until) in RENAMED.items() if env.get(old, "").strip()]
 
 
 def require_server(cfg: Config) -> None:
