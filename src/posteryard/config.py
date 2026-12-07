@@ -24,7 +24,7 @@ REMOVED_NTFY = ("NTFY_URL", "NTFY_TOPIC", "NTFY_TOKEN", "NTFY_TOKEN_FILE")
 RENAMED = {"PLEX_LIBRARIES": ("LIBRARIES", "0.13.0")}
 NAMES = frozenset({
     *SECRETS, *(f"{name}_FILE" for name in SECRETS), *REMOVED_NTFY,
-    "PLEX_URL", "JELLYFIN_URL", "EMBY_URL", "MAINTAINERR_URL", "STREAMING_REGIONS", "TZ",
+    "PLEX_URL", "JELLYFIN_URL", "EMBY_URL", "MAINTAINERR_URL", "STREAMING_REGIONS", "TZ", "NETWORK_MARKS",
     "QUALITY_MIN_VIDEO", "QUALITY_MIN_HDR", "QUALITY_MIN_AUDIO", "QUALITY_ACCESSIBILITY", "STATUS_LABELS",
     "EPISODE_THUMBNAILS", "LOGO_LANGUAGES", "PREFER_WORDMARK", "COLLECTION_POSTERS", "SERVICE_COLLECTIONS",
     "DATA_DIR", "LIBRARIES", "PLEX_LIBRARIES", "DRY_RUN", "ONLY_RATING_KEYS", "SWEEP_MINUTES", "DAILY_AT",
@@ -84,6 +84,7 @@ class Config:
     apple_art: bool = False
     text_check: bool = True
     live_tv: bool = False
+    network_marks: bool = False
     regions_from: str = ""
 
     @property
@@ -247,6 +248,7 @@ def load(env: Mapping[str, str] = os.environ) -> Config:
         episodes=_choice(env, "EPISODE_THUMBNAILS", "plain", EpisodeMode),
         logo_languages=_languages(env),
         prefer_wordmark=_bool(env, "PREFER_WORDMARK", default=True),
+        network_marks=_bool(env, "NETWORK_MARKS", default=False),
         collection_posters=_bool(env, "COLLECTION_POSTERS", default=False),
         service_collections=_bool(env, "SERVICE_COLLECTIONS", default=False),
         data_dir=Path(env.get("DATA_DIR", "data")),

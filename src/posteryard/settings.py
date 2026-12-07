@@ -18,6 +18,7 @@ class Settings:
     episodes: EpisodeMode = EpisodeMode.PLAIN
     logo_languages: tuple[str, ...] = ("en",)
     prefer_wordmark: bool = True
+    network_marks: bool = False
     apple_region: str | None = None
 
     @classmethod
@@ -32,6 +33,7 @@ class Settings:
             episodes=cfg.episodes,
             logo_languages=cfg.logo_languages,
             prefer_wordmark=cfg.prefer_wordmark,
+            network_marks=cfg.network_marks,
             apple_region=cfg.regions[0] if cfg.apple_art and cfg.regions else None,
         )
 

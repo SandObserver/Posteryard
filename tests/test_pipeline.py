@@ -1140,3 +1140,42 @@ def test_art_next_moves_on_through_fanart_art() -> None:
     assert pipeline.movie(ctx, ITEM)[0].inputs["art"] == FANART_POSTERS[0]
     ctx.sources.overrides = lambda key: overrides.Override(skip=frozenset({FANART_POSTERS[0]}))
     assert pipeline.movie(ctx, ITEM)[0].inputs["art"] == FANART_POSTERS[1]
+
+
+class NetworkMarks(AutoMarks):
+    def network(self, network: int, tmdb: Tmdb) -> str | None:
+        return f"net-{network}" if network == 16 else None
+
+
+def test_the_shows_own_network_is_the_mark(tmp_path: Path) -> None:
+    ctx = context([ref("/textless.jpg", None)])
+    ctx.sources.marks = NetworkMarks(tmp_path, MemoryChoices())
+    assert ctx.sources.network_service([{"id": 16, "name": "CBS"}]) == ("net-16", "CBS")
+    assert ctx.sources.network_service([{"id": 26, "name": "Channel 4"}, {"id": 1, "name": "U&Dave"}]) == (
+        "channel4",
+        "Channel 4",
+    )
+    assert ctx.sources.network_service([{"id": 99, "name": "No Logo TV"}, {"id": 16, "name": "CBS"}]) == (
+        "net-16",
+        "CBS",
+    )
+    assert ctx.sources.network_service([{"id": 99, "name": "No Logo TV"}]) is None
+    assert ctx.sources.network_service([]) is None
+
+
+def test_network_marks_replace_the_streaming_service_only_when_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = context([ref("/textless.jpg", None)])
+    ctx.sources.marks = NetworkMarks(tmp_path, MemoryChoices())
+    tmdb = tmdb_of(ctx)
+    monkeypatch.setattr(tmdb, "details", lambda kind, tid: {"networks": [{"id": 16, "name": "CBS"}]})
+    providers: dict[str, RegionOffers] = {"CA": {"flatrate": [
+        {"provider_id": 337, "provider_name": "Disney Plus", "logo_path": "/d.jpg", "display_priority": 9},
+    ]}}  # fmt: skip
+    monkeypatch.setattr(tmdb, "watch_providers", lambda kind, tid: providers)
+    off = ctx.sources.title("tv", 1, "Tracker", remember=False)
+    assert (off.service, off.service_name) == ("disney", "Disney+")
+    ctx.sources.settings.network_marks = True
+    on = ctx.sources.title("tv", 1, "Tracker", remember=False)
+    assert (on.service, on.service_name) == ("net-16", "CBS")

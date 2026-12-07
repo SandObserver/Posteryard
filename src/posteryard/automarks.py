@@ -226,14 +226,14 @@ class AutoMarks:
 
     def get(self, offer: Offer, tmdb: Tmdb | None = None) -> str | None:
         network = network_for(offer) if tmdb is not None else None
-        if network is not None and tmdb is not None and (name := self._network(network, tmdb)):
+        if network is not None and tmdb is not None and (name := self.network(network, tmdb)):
             return name
         if offer.provider_id <= 0 or not offer.logo_path:
             return None
         name = f"auto-{offer.provider_id}-{_short(offer.logo_path)}-v{VERSION}"
         return self._made(name, lambda: cut(Tmdb.image(offer.logo_path)))
 
-    def _network(self, network: int, tmdb: Tmdb) -> str | None:
+    def network(self, network: int, tmdb: Tmdb) -> str | None:
         logo = tmdb.network_logo(network)
         if not logo:
             return None

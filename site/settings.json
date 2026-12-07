@@ -14,7 +14,8 @@
       "settings": [
         { "key": "STATUS_LABELS", "label": "Just added and new season labels", "type": "switch", "default": "true" },
         { "key": "MAINTAINERR_URL", "label": "Count down to Maintainerr deletions", "type": "text", "default": "", "placeholder": "http://192.168.1.10:6246", "help": "Your Maintainerr address." },
-        { "key": "STREAMING_REGIONS", "label": "Find streaming services in", "type": "menu", "default": "", "options": [["", "Your time zone", "its country, then US"], ["US", "United States", "US"], ["GB,US", "United Kingdom", "GB, then US"], ["CA,US", "Canada", "CA, then US"], ["AU,US", "Australia", "AU, then US"], ["IE,US", "Ireland", "IE, then US"], ["DE,US", "Germany", "DE, then US"], ["FR,US", "France", "FR, then US"], ["NL,US", "Netherlands", "NL, then US"], ["ES,US", "Spain", "ES, then US"], ["IT,US", "Italy", "IT, then US"], ["SE,US", "Sweden", "SE, then US"], ["BR,US", "Brazil", "BR, then US"], ["IN,US", "India", "IN, then US"], ["JP,US", "Japan", "JP, then US"]] }
+        { "key": "STREAMING_REGIONS", "label": "Find streaming services in", "type": "menu", "default": "", "options": [["", "Your time zone", "its country, then US"], ["US", "United States", "US"], ["GB,US", "United Kingdom", "GB, then US"], ["CA,US", "Canada", "CA, then US"], ["AU,US", "Australia", "AU, then US"], ["IE,US", "Ireland", "IE, then US"], ["DE,US", "Germany", "DE, then US"], ["FR,US", "France", "FR, then US"], ["NL,US", "Netherlands", "NL, then US"], ["ES,US", "Spain", "ES, then US"], ["IT,US", "Italy", "IT, then US"], ["SE,US", "Sweden", "SE, then US"], ["BR,US", "Brazil", "BR, then US"], ["IN,US", "India", "IN, then US"], ["JP,US", "Japan", "JP, then US"]] },
+        { "key": "NETWORK_MARKS", "label": "Mark shows with their own network", "type": "switch", "default": "false", "help": "Such as CBS or Channel 4, instead of where they stream." }
       ]
     },
     {
