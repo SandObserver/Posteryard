@@ -375,19 +375,14 @@ class Sources:
         key = services.service_for(offer.name)
         return services.NAMES[key] if key else services.display_name(offer.name)
 
-    def network_service(self, networks: list[dict[str, Any]]) -> tuple[str, str] | None:
-        """The mark and name of the show's own network, as the server's studio shows it. None when none has a mark."""
+    def network_mark(self, networks: list[dict[str, Any]]) -> str | None:
+        """Do not save the mark with `_remember_mark`. Collections would take it, and network names are not unique."""
         for network in networks:
-            name = str(network.get("name") or "")
-            if key := services.service_for(name):
-                return key, services.NAMES[key]
-            if (
-                self.marks is not None
-                and network.get("id")
-                and (mark := self.marks.network(int(network["id"]), self.tmdb))
-            ):
-                self._remember_mark(name, mark)
-                return mark, name
+            network_id = int(network.get("id") or 0)
+            if key := services.NETWORKS.get(network_id):
+                return key
+            if network_id and self.marks is not None and (mark := self.marks.network(network_id, self.tmdb)):
+                return mark
         return None
 
     def _first_offer(self, providers: Mapping[str, RegionOffers]) -> services.Offer | None:
@@ -417,15 +412,13 @@ class Sources:
             every = cached.all_titles if name in cached.all_titles else [name, *cached.all_titles]
             return replace(cached, name=name, all_titles=every)
         every = list(dict.fromkeys([name, *self.tmdb.all_titles(kind, tid)]))
+        providers = self.tmdb.watch_providers(kind, tid) if kind == "tv" else {}
+        service = self.service(providers) if kind == "tv" else None
         details = self.tmdb.details(kind, tid)
-        own = None
         if kind == "tv" and self.settings.network_marks:
-            own = self.network_service(details.get("networks") or [])
-        providers = self.tmdb.watch_providers(kind, tid) if kind == "tv" and own is None else {}
-        service = own[0] if own else self.service(providers) if kind == "tv" else None
-        service_name = own[1] if own else self.service_name(providers)
+            service = self.network_mark(details.get("networks") or []) or service
         font = preferred_family(str(details.get("original_language") or ""), details.get("origin_country") or [])
-        title = Title(kind, tid, name, every, service, font, service_name=service_name)
+        title = Title(kind, tid, name, every, service, font, service_name=self.service_name(providers))
         if remember:
             with self._lock:
                 self.titles[(kind, tid)] = (time.monotonic(), title)

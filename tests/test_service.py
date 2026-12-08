@@ -1585,3 +1585,10 @@ def test_a_title_waiting_on_ocr_ends_before_the_service_exits(tmp_path: Path, mo
     assert stop_by_signal(service) == 0
     assert drawing.is_set()
     assert not any(thread.is_alive() for thread in service.threads)
+
+
+def test_switching_network_marks_starts_a_full_check(tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    before = service.settings_signature()
+    service.cfg = replace(service.cfg, network_marks=True)
+    assert service.settings_signature() != before

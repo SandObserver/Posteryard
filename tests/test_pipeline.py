@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from posteryard import apple, overrides, pipeline, sources
+from posteryard import apple, overrides, pipeline, services, sources
 from posteryard import http as posteryard_http
 from posteryard.artwork import MemoryChoices
 from posteryard.automarks import AutoMarks
@@ -1144,38 +1144,68 @@ def test_art_next_moves_on_through_fanart_art() -> None:
 
 class NetworkMarks(AutoMarks):
     def network(self, network: int, tmdb: Tmdb) -> str | None:
-        return f"net-{network}" if network == 16 else None
+        return None if network == 99 else f"net-{network}"
 
 
-def test_the_shows_own_network_is_the_mark(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("networks", "mark"),
+    [
+        ([{"id": 16, "name": "CBS"}], "net-16"),
+        ([{"id": 26, "name": "Channel 4"}, {"id": 388, "name": "U&Dave"}], "channel4"),
+        ([{"id": 213, "name": "Netflix"}], "netflix"),
+        ([{"id": 6920, "name": "Movistar Plus"}], "movistar"),
+        ([{"id": 1074, "name": "MAX"}], "net-1074"),
+        ([{"id": 7380, "name": "NOW"}], "net-7380"),
+        ([{"id": 99, "name": "No Logo TV"}, {"id": 16, "name": "CBS"}], "net-16"),
+        ([{"id": 99, "name": "No Logo TV"}], None),
+        ([{"id": None, "name": "CBS"}], None),
+        ([], None),
+    ],
+)
+def test_a_network_is_marked_by_its_id(tmp_path: Path, networks: list[dict[str, object]], mark: str | None) -> None:
     ctx = context([ref("/textless.jpg", None)])
     ctx.sources.marks = NetworkMarks(tmp_path, MemoryChoices())
-    assert ctx.sources.network_service([{"id": 16, "name": "CBS"}]) == ("net-16", "CBS")
-    assert ctx.sources.network_service([{"id": 26, "name": "Channel 4"}, {"id": 1, "name": "U&Dave"}]) == (
-        "channel4",
-        "Channel 4",
-    )
-    assert ctx.sources.network_service([{"id": 99, "name": "No Logo TV"}, {"id": 16, "name": "CBS"}]) == (
-        "net-16",
-        "CBS",
-    )
-    assert ctx.sources.network_service([{"id": 99, "name": "No Logo TV"}]) is None
-    assert ctx.sources.network_service([]) is None
+    assert ctx.sources.network_mark(networks) == mark
 
 
-def test_network_marks_replace_the_streaming_service_only_when_on(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_every_built_in_service_has_a_network() -> None:
+    assert set(services.NETWORKS.values()) == set(services.NAMES)
+
+
+def on_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, network: int) -> pipeline.Context:
     ctx = context([ref("/textless.jpg", None)])
     ctx.sources.marks = NetworkMarks(tmp_path, MemoryChoices())
-    tmdb = tmdb_of(ctx)
-    monkeypatch.setattr(tmdb, "details", lambda kind, tid: {"networks": [{"id": 16, "name": "CBS"}]})
     providers: dict[str, RegionOffers] = {"CA": {"flatrate": [
         {"provider_id": 337, "provider_name": "Disney Plus", "logo_path": "/d.jpg", "display_priority": 9},
     ]}}  # fmt: skip
+    tmdb = tmdb_of(ctx)
+    monkeypatch.setattr(tmdb, "details", lambda kind, tid: {"networks": [{"id": network, "name": "History"}]})
     monkeypatch.setattr(tmdb, "watch_providers", lambda kind, tid: providers)
-    off = ctx.sources.title("tv", 1, "Tracker", remember=False)
-    assert (off.service, off.service_name) == ("disney", "Disney+")
+    return ctx
+
+
+@pytest.mark.parametrize(("on", "network", "mark"), [(False, 65, "disney"), (True, 65, "net-65"), (True, 99, "disney")])
+def test_network_marks_change_the_mark_but_not_the_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on: bool, network: int, mark: str
+) -> None:
+    ctx = on_history(tmp_path, monkeypatch, network)
+    ctx.sources.settings.network_marks = on
+    title = ctx.sources.title("tv", 1, "Project Blue Book", remember=False)
+    assert (title.service, title.service_name) == (mark, "Disney+")
+    assert ctx.sources.service_mark("History") is None
+
+
+def test_network_marks_keep_the_streaming_mark_for_its_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = on_history(tmp_path, monkeypatch, 65)
+    marks = ctx.sources.marks
+    assert marks is not None
+    monkeypatch.setattr(marks, "get", lambda offer, tmdb: "auto-151")
+    providers: dict[str, RegionOffers] = {"CA": {"flatrate": [
+        {"provider_id": 151, "provider_name": "BritBox", "logo_path": "/b.jpg", "display_priority": 1},
+    ]}}  # fmt: skip
+    monkeypatch.setattr(tmdb_of(ctx), "watch_providers", lambda kind, tid: providers)
     ctx.sources.settings.network_marks = True
-    on = ctx.sources.title("tv", 1, "Tracker", remember=False)
-    assert (on.service, on.service_name) == ("net-16", "CBS")
+    assert ctx.sources.title("tv", 1, "Ghosts", remember=False).service == "net-65"
+    assert ctx.sources.service_mark("BritBox") == "auto-151"
