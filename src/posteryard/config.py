@@ -15,6 +15,7 @@ TRUE = frozenset({"1", "true", "yes", "on"})
 FALSE = frozenset({"0", "false", "no", "off"})
 LINKED = re.compile(r"_(PORT|HOST)(_|$)")
 SYSTEM_V = frozenset({"CET", "MET", "EET", "WET", "EST", "MST", "HST", "EST5EDT", "CST6CDT", "MST7MDT", "PST8PDT"})
+POSIX_TZ = re.compile(r"(<[+\-\w]{3,}>|[A-Za-z]{3,})[+-]?\d")
 CLOCK = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 SECRETS = (
     "TMDB_API_KEY", "FANART_API_KEY", "PLEX_TOKEN", "JELLYFIN_API_KEY", "EMBY_API_KEY", "WEBHOOK_SECRET",
@@ -125,27 +126,46 @@ def _list(env: Mapping[str, str], name: str, default: str = "") -> tuple[str, ..
     return tuple(part.strip() for part in env.get(name, default).split(",") if part.strip())
 
 
-def tz_country(tz: str) -> str | None:
-    name = tz.strip().removeprefix(":")
-    if name in SYSTEM_V:
-        return None
+def _zone_data() -> tuple[dict[str, str], dict[str, str]]:
     for root in map(Path, zoneinfo.TZPATH):
         try:
             lines = (root / "zone.tab").read_text(encoding="utf-8").splitlines()
         except OSError:
             continue
         zones = {cols[2]: cols[0] for line in lines if not line.startswith("#") and len(cols := line.split("\t")) > 2}
-        if name not in zones:
-            try:
-                links = (root / "tzdata.zi").read_text(encoding="utf-8").splitlines()
-            except OSError:
-                links = []
-            name = next(
-                (cols[1] for line in links if len(cols := line.split()) == 3 and cols[0] == "L" and cols[2] == name),
-                name,
-            )
-        return zones.get(name)
-    return None
+        try:
+            lines = (root / "tzdata.zi").read_text(encoding="utf-8").splitlines()
+        except OSError:
+            lines = []
+        links = {cols[2]: cols[1] for line in lines if len(cols := line.split()) == 3 and cols[0] == "L"}
+        return zones, links
+    return {}, {}
+
+
+def tz_country(tz: str) -> str | None:
+    name = tz.strip().removeprefix(":")
+    if name in SYSTEM_V:
+        return None
+    zones, links = _zone_data()
+    return zones.get(name) or zones.get(links.get(name, ""))
+
+
+def unknown_tz(env: Mapping[str, str] = os.environ) -> tuple[str, str | None] | None:
+    tz = env.get("TZ", "")
+    name = tz.removeprefix(":")
+    if not name.strip() or name.upper() in ("UTC", "GMT") or POSIX_TZ.match(name):
+        return None
+    if any((Path(root) / name).is_file() for root in zoneinfo.TZPATH):
+        return None
+    zones, links = _zone_data()
+    if links.get(name) in ("Etc/UTC", "Etc/GMT"):
+        return None
+    if name in SYSTEM_V:
+        return tz, None
+    if name in links:
+        return tz, links[name]
+    lower = {zone.lower(): zone for zone in zones}
+    return tz, next((lower[match] for match in difflib.get_close_matches(name.lower(), lower, 1, 0.8)), None)
 
 
 def _regions(env: Mapping[str, str]) -> tuple[tuple[str, ...], str]:
