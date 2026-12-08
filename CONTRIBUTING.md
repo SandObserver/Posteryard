@@ -67,7 +67,7 @@ A title goes through these modules in order:
 | `tmdb.py`, `fanart.py`, `apple.py`, `maintainerr.py`, `http.py` | Outside services. Every request goes through `http.request`. It hides a parameter or header whose name marks a credential (`SECRET_PARTS` in `http.py`) in logs and errors. |
 | `notify.py` | Alerts. Apprise sends them with its own HTTP client, so the limits and redaction in `http.py` do not apply. Never put a credential in alert text. |
 | `services.py`, `automarks.py` | Streaming marks: built-in marks first, then TMDB network logos matched through `src/posteryard/assets/networks.json` (and `provider_networks.json` for a service with no network in the region), then a cut of the provider icon. |
-| `cli.py`, `config.py` | Commands and settings. |
+| `cli.py`, `config.py`, `settings_list.py` | Commands, settings, and the list `posteryard config` prints. |
 | `livetv.py` | Live TV: reads the guide from Plex or Jellyfin (`GuideServer` in `server.py`), matches titles on TMDB, uploads guide posters and selects them again after a guide refresh. `render/livetv.py` draws the title, frosted and guide picture cards, and puts the channel logo in the corner of TMDB posters. |
 | `why.py` | The `why` command: checks a poster's art candidates again and names the reason for each. |
 | `logfmt.py` | The log format and the startup block. |
@@ -147,7 +147,7 @@ UPDATE_GOLDEN=1 uv run pytest --no-cov tests/test_golden.py
 
 A change to the database schema adds a new entry at the end of `MIGRATIONS` in `src/posteryard/store.py`. Never edit an entry that was released.
 
-A new setting also goes into the Unraid template, `templates/posteryard.xml`, and into `site/settings.json`. The template takes each setting's description and default from its row in the `README.md` Settings table. Add the field with its name, display and mask, then run `uv run python tools/unraid_template.py`. `tests/test_unraid.py` fails when the settings are out of date, a template default does not load, or a template setting has no README row.
+A new setting also goes into `settings_list.py`, the Unraid template, `templates/posteryard.xml`, and `site/settings.json`. The template takes each setting's description and default from its row in the `README.md` Settings table. Add the field with its name, display and mask, then run `uv run python tools/unraid_template.py`. `tests/test_unraid.py` fails when the settings are out of date, a template default does not load, or a template setting has no README row.
 
 ## Website
 

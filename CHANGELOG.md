@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `NETWORK_MARKS=true` marks a show with its own network, such as CBS or Channel 4, instead of where it streams.
+- Add the `config` command. It shows every setting in use and marks the ones changed from the default. Keys, tokens and alert addresses stay hidden.
 
 ### Changed
 

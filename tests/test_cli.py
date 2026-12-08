@@ -113,6 +113,15 @@ def test_a_misspelled_key_is_named_before_the_missing_key_error(
     assert "TMDB_API_KEY is required" in out.err
 
 
+def test_config_shows_the_settings_without_a_server(
+    run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("PLEX_TOKEN")
+    monkeypatch.setenv("SWEEP_MINUTES", "30")
+    assert run(["config"]) == 0
+    assert "30  (default 15)" in capsys.readouterr().out
+
+
 def test_test_alert_needs_a_service(run: Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(["test-alert"]) == 1
     assert "NOTIFY_URLS" in capsys.readouterr().err

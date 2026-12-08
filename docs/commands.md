@@ -22,6 +22,7 @@ Name a title the way Plex shows it. Case and punctuation do not matter, and quot
 | `art reset TITLE` | Go back to automatic art. |
 | `why TITLE` | Show the art in use, and every candidate checked with the reason it was used or not, such as text found on it. Changes nothing. |
 | `forget TITLE` | You changed the poster in Plex and want Posteryard to manage it again. |
+| `config` | Show every setting in use and mark the changed ones with `*`. Keys, tokens and alert addresses stay hidden. |
 | `test-alert` | Send a test alert to every service in `NOTIFY_URLS`. |
 | `health` | Exit with `0` when the running service is healthy, `1` when not. The Docker health check runs it. |
 | `restore --all` | Give back every image Posteryard uploaded. See [Uninstalling](maintenance.md#uninstalling). |

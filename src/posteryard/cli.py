@@ -13,7 +13,20 @@ from pathlib import Path
 
 from PIL import features
 
-from posteryard import __version__, config, custom_art, http, livetv, logfmt, lookup, memory, pipeline, titles, why
+from posteryard import (
+    __version__,
+    config,
+    custom_art,
+    http,
+    livetv,
+    logfmt,
+    lookup,
+    memory,
+    pipeline,
+    settings_list,
+    titles,
+    why,
+)
 from posteryard.encode import JPEG_QUALITY
 from posteryard.jellyfin import Emby, Jellyfin
 from posteryard.maintainerr import Maintainerr
@@ -63,6 +76,8 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("serve", help="run the service: webhook, sweep and daily pass")
+
+    commands.add_parser("config", help="show every setting in use and mark the changed ones; secrets stay hidden")
 
     commands.add_parser("test-alert", help="send a test alert to every notification service")
 
@@ -374,6 +389,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912
         return 2
     if args.command == "health":
         return _health(cfg)
+    if args.command == "config":
+        print("\n".join(settings_list.lines(cfg)))
+        return 0
     if args.command == "preview":
         return _preview(args, cfg)
     if args.command == "test-alert":
