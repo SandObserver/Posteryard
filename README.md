@@ -27,7 +27,7 @@ Studio posters come in every font, tagline and layout. Posteryard swaps them for
 
 ## Getting started
 
-You need [Docker](https://docs.docker.com/get-started/get-docker/) on a 64-bit Intel, AMD or ARM machine, a free [TMDB API key](https://www.themoviedb.org/settings/api) and your [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). Using Jellyfin or Emby? See [Jellyfin and Emby](docs/jellyfin-and-emby.md).
+You need [Docker](https://docs.docker.com/get-started/get-docker/) on a 64-bit Intel, AMD or ARM machine, a free [TMDB API key](https://www.themoviedb.org/settings/api) and your [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). Using Jellyfin or Emby? Follow the [Jellyfin and Emby guide](docs/jellyfin-and-emby.md).
 
 ### 1. Create the compose file
 
@@ -182,7 +182,7 @@ docker exec posteryard posteryard art next The Office
 ## Documentation
 
 - [Commands and labels](docs/commands.md): change, reset or skip a poster.
-- [Jellyfin and Emby](docs/jellyfin-and-emby.md): setup and differences from Plex.
+- [Jellyfin and Emby](docs/jellyfin-and-emby.md): setup from install to the first posters, and differences from Plex.
 - [How it works](docs/how-it-works.md): what each image looks like, where the art comes from, when it runs, and what it changes.
 - [Alerts and monitoring](docs/alerts-and-monitoring.md): notifications, health check and Uptime Kuma.
 - [Troubleshooting](docs/troubleshooting.md): log messages, each `error_type`, and what to do.
