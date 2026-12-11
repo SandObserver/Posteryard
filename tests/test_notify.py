@@ -101,6 +101,15 @@ def test_open_problems_survive_a_restart(tmp_path: Path, receiver: Any) -> None:
     assert [m["message"] for m in messages(received)] == ["Posteryard restarts", "Posteryard is running again."]
 
 
+def test_no_resolved_message_once_problem_alerts_are_off(tmp_path: Path, receiver: Any) -> None:
+    address, received = receiver
+    store = Store(tmp_path / "state.db")
+    Notifier([f"json://{address}/hook"], state=store).alert("TMDB", "TMDB is down")
+    quiet = Notifier([f"json://{address}/hook"], events=frozenset({Event.NEW}), state=store)
+    quiet.resolve("TMDB", "TMDB works again.")
+    assert [m["message"] for m in messages(received)] == ["TMDB is down"]
+
+
 def test_only_chosen_events_are_sent(receiver: Any) -> None:
     address, received = receiver
     quiet = Notifier([f"json://{address}/hook"], events=frozenset({Event.NEW}))
