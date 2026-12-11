@@ -25,7 +25,7 @@ def test_only_changed_settings_are_marked() -> None:
     assert _row(env, "DATA_DIR").split() == ["DATA_DIR", "/data"]
     assert _row(env, "LIBRARIES").startswith("* LIBRARIES ")
     assert _row(env, "LIBRARIES").endswith("  Films,Shows  (default Movies,TV Shows)")
-    assert settings_list.lines(config.load(env), env)[0] == "36 settings, 2 changed from the default (*)"
+    assert settings_list.lines(config.load(env), env)[0] == "37 settings, 2 changed from the default (*)"
 
 
 def test_no_secret_is_shown(tmp_path: Any) -> None:
