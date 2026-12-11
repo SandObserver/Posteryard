@@ -42,6 +42,12 @@
   "year": 2024
  },
  {
+  "id": "movie-1400940",
+  "kind": "movie",
+  "title": "Clayface",
+  "year": 2026
+ },
+ {
   "id": "movie-354912",
   "kind": "movie",
   "title": "Coco",
@@ -238,6 +244,12 @@
   "kind": "movie",
   "title": "Weapons",
   "year": 2025
+ },
+ {
+  "id": "movie-1255833",
+  "kind": "movie",
+  "title": "Whalefall",
+  "year": 2026
  },
  {
   "id": "movie-244786",
