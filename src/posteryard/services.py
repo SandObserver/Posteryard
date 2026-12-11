@@ -64,6 +64,35 @@ NAMES = {
     "channel4": "Channel 4",
     "adn": "ADN",
 }
+# TMDB network ids. Never match a network by name: "MAX" is also a Dutch broadcaster and "NOW" a Turkish channel.
+NETWORKS = {
+    network: service
+    for service, networks in {
+        "adn": (7161,),
+        "appletv": (2552,),
+        "channel4": (26, 1988),
+        "crave": (1344,),
+        "crunchyroll": (1112,),
+        "disney": (2739,),
+        "hbomax": (3186, 6783, 7869, 8304),
+        "hulu": (453, 1772),
+        "movistar": (6920,),
+        "mubi": (8303,),
+        "netflix": (213,),
+        "now": (1596, 5652),
+        "paramountplus": (4330, 5506, 5511, 5567, 6100, 6183, 6318, 6445, 6631, 8757),
+        "peacock": (3353,),
+        "plutotv": (3245, 7091, 7940, 8533, 8932),
+        "prime": (1024,),
+        "rtl": (5428, 7199),
+        "sky": (5136,),
+        "starz": (318,),
+        "tubi": (5187,),
+        "viaplay": (1585, 2406, 2869, 3504, 6239, 6653),
+        "youtube": (247, 1436, 9306),
+    }.items()
+    for network in networks
+}
 EXCLUDED_WORDS = (
     "amazon channel", "apple tv channel", "roku premium channel", "plex channel", "store", "youtube tv", "fubo",
     "stacktv", "live tv", "justwatch", "spectrum on demand", "philo", "sling tv",

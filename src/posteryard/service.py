@@ -613,6 +613,7 @@ class Service:
                 "episodes": cfg.episodes,
                 "logo_languages": cfg.logo_languages,
                 "prefer_wordmark": cfg.prefer_wordmark,
+                "network_marks": cfg.network_marks,
                 "collection_posters": cfg.collection_posters,
                 "service_collections": cfg.service_collections,
                 "fanart": bool(cfg.fanart_api_key),

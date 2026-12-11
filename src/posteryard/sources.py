@@ -375,6 +375,16 @@ class Sources:
         key = services.service_for(offer.name)
         return services.NAMES[key] if key else services.display_name(offer.name)
 
+    def network_mark(self, networks: list[dict[str, Any]]) -> str | None:
+        """Do not save the mark with `_remember_mark`. Collections would take it, and network names are not unique."""
+        for network in networks:
+            network_id = int(network.get("id") or 0)
+            if key := services.NETWORKS.get(network_id):
+                return key
+            if network_id and self.marks is not None and (mark := self.marks.network(network_id, self.tmdb)):
+                return mark
+        return None
+
     def _first_offer(self, providers: Mapping[str, RegionOffers]) -> services.Offer | None:
         return next(services.offers(providers, self.settings.regions), None)
 
@@ -405,6 +415,8 @@ class Sources:
         providers = self.tmdb.watch_providers(kind, tid) if kind == "tv" else {}
         service = self.service(providers) if kind == "tv" else None
         details = self.tmdb.details(kind, tid)
+        if kind == "tv" and self.settings.network_marks:
+            service = self.network_mark(details.get("networks") or []) or service
         font = preferred_family(str(details.get("original_language") or ""), details.get("origin_country") or [])
         title = Title(kind, tid, name, every, service, font, service_name=self.service_name(providers))
         if remember:

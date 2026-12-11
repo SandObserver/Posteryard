@@ -27,6 +27,12 @@ def test_sources_from_config_take_the_store_and_the_mark_switch(tmp_path: Path) 
     assert Sources.from_config(cfg, settings, marks=False).marks is None
 
 
+def test_network_marks_reach_the_settings() -> None:
+    for value, on in (("true", True), ("false", False)):
+        cfg = config.load({"TMDB_API_KEY": "example", "NETWORK_MARKS": value})
+        assert Settings.from_config(cfg, {}, date(2026, 1, 1)).network_marks is on
+
+
 class CountingFanart(Fanart):
     def __init__(self) -> None:
         super().__init__("example")

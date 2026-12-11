@@ -109,6 +109,7 @@ Details = TypedDict(
         "original_name": str,
         "original_language": str,
         "origin_country": list[str],
+        "networks": list[dict[str, Any]],
         "seasons": list[SeasonSummary],
         "next_episode_to_air": Episode | None,
         "images": ImageSet,

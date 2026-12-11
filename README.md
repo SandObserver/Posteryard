@@ -148,6 +148,7 @@ Only `TMDB_API_KEY` and your server's address and key are required. Every other 
 | `STATUS_LABELS` | `JUST ADDED`, `NEW EPISODE` and `NEW SEASON` labels. `false` turns them off. | `true` |
 | `MAINTAINERR_URL` | Your Maintainerr address, for the `LEAVING IN 5 DAYS` countdown. | |
 | `STREAMING_REGIONS` | Countries to look up a show's streaming service in, in order, such as `GB,US`. Empty uses the country of your `TZ`, then `US`. | |
+| `NETWORK_MARKS` | Mark a show with its TV network from TMDB, such as CBS or Channel 4, instead of where it streams. A show whose networks have no usable logo keeps its streaming service. Service collections do not change. See [Streaming service](docs/how-it-works.md#streaming-service). | `false` |
 | `FANART_API_KEY` | Your [fanart.tv](https://fanart.tv) API key. A second art source when TMDB has nothing clean. | |
 | `APPLE_ART` | Use Apple TV's key art when TMDB has no textless poster. See [Where the art comes from](docs/how-it-works.md#where-the-art-comes-from). | `false` |
 | `TEXT_CHECK` | Check art for printed titles and skip it. `false` saves about 350 MB of memory on small machines, but a few posters may show the title twice. | `true` |
