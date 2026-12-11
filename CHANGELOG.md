@@ -11,10 +11,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `NETWORK_MARKS=true` marks a show with its own network, such as CBS or Channel 4, instead of where it streams.
 - Add the `config` command. It shows every setting in use and marks the ones changed from the default. Keys, tokens and alert addresses stay hidden.
 - Warn at startup when `TZ` is not a time zone Posteryard knows, such as `Europe/Londn` or the old name `Asia/Calcutta`, and name the one to use. The clock then runs on UTC, so the daily pass starts at the wrong hour.
+- Add a Jellyfin and Emby setup guide that goes from install to the first posters.
 
 ### Changed
 
 - Warn at startup when `PLEX_LIBRARIES` is set. Rename it to `LIBRARIES` and keep its value. The old name stops working in 0.13.0.
+
+### Fixed
+
+- Fix the Jellyfin webhook steps in the docs. On Jellyfin 12.4 the Webhook plugin sends nothing until its **Webhook Item Added Notifier** task has run once and Jellyfin has restarted.
 
 ## [0.11.0] - 2026-12-05
 
