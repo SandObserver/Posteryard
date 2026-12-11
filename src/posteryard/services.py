@@ -64,7 +64,7 @@ NAMES = {
     "channel4": "Channel 4",
     "adn": "ADN",
 }
-# TMDB network ids. Never match a network by name: "MAX" is also a Dutch broadcaster and "NOW" a Turkish channel.
+# TMDB network ids. Never match a network by name. Names are not unique.
 NETWORKS = {
     network: service
     for service, networks in {
