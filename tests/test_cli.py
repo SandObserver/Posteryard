@@ -102,6 +102,18 @@ def test_an_old_setting_name_is_named_at_startup(
     assert 'msg="setting renamed, the old name stops working in 0.13.0" setting=PLEX_LIBRARIES use=LIBRARIES' in out
 
 
+@pytest.mark.parametrize(
+    ("tz", "advice"),
+    [("Europe/Londn", "did_you_mean=Europe/London"), ("Mars/Olympus", 'hint="Use a name such as America/New_York"')],
+)
+def test_an_unknown_time_zone_is_named_at_startup(
+    run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tz: str, advice: str
+) -> None:
+    monkeypatch.setenv("TZ", tz)
+    run(["preview"])
+    assert f'msg="time zone not known, the clock runs on UTC" tz={tz} {advice}' in capsys.readouterr().out
+
+
 def test_a_misspelled_key_is_named_before_the_missing_key_error(
     run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

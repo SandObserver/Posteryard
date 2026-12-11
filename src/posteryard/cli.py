@@ -380,6 +380,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912
                 log.warning(
                     f"setting renamed, the old name stops working in {until}", extra={"setting": old, "use": new}
                 )
+            if unknown := config.unknown_tz():
+                tz, zone = unknown
+                advice = {"did_you_mean": zone} if zone else {"hint": "Use a name such as America/New_York"}
+                log.warning("time zone not known, the clock runs on UTC", extra={"tz": tz, **advice})
         cfg = config.load()
         _set_log_level(cfg.log_level)
         if args.command in ("serve", "art", "forget", "find", "restore", "why"):

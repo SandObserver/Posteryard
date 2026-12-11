@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from posteryard import config
-from posteryard.config import ConfigError, EpisodeMode, load, misspelled, renamed, require_server
+from posteryard.config import ConfigError, EpisodeMode, load, misspelled, renamed, require_server, unknown_tz
 from posteryard.quality import AudioLevel, Badge, HdrLevel, VideoLevel
 
 
@@ -129,7 +129,7 @@ def zones(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "BE\t+5050+00420\tEurope/Brussels\n"
     )
     (tmp_path / "tzdata.zi").write_text(
-        "Z Europe/London 0 E GMT/BST\nL Europe/London GB\nL Europe/Brussels CET\nL Etc/UTC UTC\n"
+        "Z Europe/London 0 E GMT/BST\nL Europe/London GB\nL Europe/Brussels CET\nL Etc/UTC UTC\nL Etc/UTC Zulu\n"
     )
     monkeypatch.setattr(zoneinfo, "TZPATH", (str(tmp_path / "missing"), str(tmp_path)))
     return tmp_path
@@ -162,6 +162,36 @@ def test_set_regions_win_over_the_time_zone() -> None:
 def test_regions_fall_back_to_the_us_without_zone_data(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(zoneinfo, "TZPATH", ())
     assert load({"TMDB_API_KEY": "a", "TZ": "Europe/London"}).regions == ("US",)
+
+
+@pytest.mark.parametrize(
+    ("tz", "expected"),
+    [
+        ("Europe/Londn", ("Europe/Londn", "Europe/London")),
+        ("europe/brussels", ("europe/brussels", "Europe/Brussels")),
+        ('"Europe/London"', ('"Europe/London"', "Europe/London")),
+        ("Europe/London ", ("Europe/London ", "Europe/London")),
+        ("GB", ("GB", "Europe/London")),
+        ("CET", ("CET", None)),
+        ("Mars/Olympus", ("Mars/Olympus", None)),
+        ("Europe", ("Europe", None)),
+        ("Europe/London", None),
+        (":Europe/London", None),
+        ("EST5EDT", None),
+        ("<+03>-3", None),
+        ("UTC", None),
+        ("utc", None),
+        ("Zulu", None),
+        (" ", None),
+        ("", None),
+    ],
+)
+def test_an_unknown_time_zone_names_the_closest_one(
+    zones: Path, tz: str, expected: tuple[str, str | None] | None
+) -> None:
+    (zones / "Europe").mkdir()
+    (zones / "Europe" / "London").touch()
+    assert unknown_tz({"TZ": tz}) == expected
 
 
 def test_a_misspelled_setting_names_the_setting() -> None:
