@@ -95,6 +95,8 @@ class Notifier:
     def resolve(self, cause: str, message: str) -> None:
         """The end of a problem. Sent only when the alert for the cause was delivered.
         A failed send is tried again after RETRY_SECONDS, so callers on every title cannot flood."""
+        if Event.PROBLEMS not in self.events:
+            return
         with self._lock:
             if cause not in self._open:
                 return

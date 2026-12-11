@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Send no "resolved" alert when `problems` is not in `NOTIFY_EVENTS`.
 - Fix the Jellyfin webhook steps in the docs. On Jellyfin 12.4 the Webhook plugin sends nothing until its **Webhook Item Added Notifier** task has run once and Jellyfin has restarted.
 
 ## [0.11.0] - 2026-12-05
