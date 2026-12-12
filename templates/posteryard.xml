@@ -13,25 +13,23 @@
   <Overview>Clean, consistent posters for Plex, Jellyfin and Emby, picked, rendered and kept current automatically.[br][br]Posteryard gives every movie, show, season and episode the same calm look: clean art without printed text, the title logo in one fixed spot, a soft fade, and small badges for 4K, Dolby Vision, Dolby Atmos and the streaming service. It finds the art on TMDB, checks it, renders it, uploads it and keeps it up to date. With Live TV on, it does the same for the shows and movies in the Plex or Jellyfin guide.[br][br]It starts with Dry Run on: images go to the previews folder in Data and the server is not touched. Set Dry Run to false when you like them.[br][br]For new titles right away, fill in Webhook Secret and add the webhook http://UNRAID-IP:8098/webhook/YOUR-WEBHOOK-SECRET in Plex under Settings, Webhooks. For Jellyfin and Emby, see the README. Without it, new titles get posters within 15 minutes.</Overview>
   <Requires>A free TMDB API key and a Plex, Jellyfin or Emby server.</Requires>
   <Changes>
-### 0.11.0 - 2026-12-05
+### 0.12.0 - 2026-12-12
 
 #### Added
 
-- Warn at startup about a setting name that looks misspelled, such as `PLEX_TOKN`, and name the setting it looks like. Posteryard ignores a setting it does not know.
+- `NETWORK_MARKS=true` marks a show with its own network, such as CBS or Channel 4, instead of where it streams.
+- Add the `config` command. It shows every setting in use and marks the ones changed from the default. Keys, tokens and alert addresses stay hidden.
+- Warn at startup when `TZ` is not a time zone Posteryard knows, such as `Europe/Londn` or the old name `Asia/Calcutta`, and name the one to use. The clock then runs on UTC, so the daily pass starts at the wrong hour.
+- Add a Jellyfin and Emby setup guide that goes from install to the first posters.
 
 #### Changed
 
-- Look up streaming services in the country of your `TZ` first, then the US, when `STREAMING_REGIONS` is empty. A set `STREAMING_REGIONS` works as before. The startup log shows the countries in use. Posters outside the US can change their streaming mark once. With `APPLE_ART=true`, Apple TV art comes from the store of that country, so some posters can change once.
-- Add the title to the name of each preview, such as `5646-poster-the-office.jpg`, so a file manager can search and sort them. A preview drawn again replaces its old file, and a renamed title renames its file.
-- Make `WEBHOOK_SECRET` optional. Without it, Posteryard starts with the webhook off and checks for new titles every `SWEEP_MINUTES`. A secret that is set works as before.
-- Name the server's movie and TV libraries and the `LIBRARIES` line to set when a library name does not match.
-- Load only the hero posters a phone shows on the landing page, size them to the screen on tablets, and fade in posters that arrive late.
-- Scale the landing page's text with the browser's font size setting, and resize its headline smoothly with the window.
+- Warn at startup when `PLEX_LIBRARIES` is set. Rename it to `LIBRARIES` and keep its value. If `LIBRARIES` is also set, `PLEX_LIBRARIES` is ignored: remove it. The old name stops working in 0.13.0.
 
 #### Fixed
 
-- Stop the landing page's TV picture cutting off posters on screens 601 to 722 px wide.
-- Show a plain tile in place of a broken-image icon when a landing page poster fails to load.
+- Send no "resolved" alert when `problems` is not in `NOTIFY_EVENTS`.
+- Fix the Jellyfin webhook steps in the docs. On Jellyfin 12.4 the Webhook plugin sends nothing until its **Webhook Item Added Notifier** task has run once and Jellyfin has restarted.
   </Changes>
   <Category>MediaApp:Video Tools:Utilities</Category>
   <TemplateURL>https://raw.githubusercontent.com/SandObserver/Posteryard/main/templates/posteryard.xml</TemplateURL>
