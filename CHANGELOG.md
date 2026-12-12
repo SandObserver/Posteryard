@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-12
+
 ### Added
 
 - `NETWORK_MARKS=true` marks a show with its own network, such as CBS or Channel 4, instead of where it streams.
@@ -586,7 +588,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Add the `posteryard forget` command.
 - Add the Docker image.
 
-[Unreleased]: https://github.com/SandObserver/Posteryard/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/SandObserver/Posteryard/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/SandObserver/Posteryard/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/SandObserver/Posteryard/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/SandObserver/Posteryard/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/SandObserver/Posteryard/compare/v0.10.4...v0.10.5
