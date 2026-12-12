@@ -150,12 +150,19 @@ def tz_country(tz: str) -> str | None:
     return zones.get(name) or zones.get(links.get(name, ""))
 
 
+def _is_file(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def unknown_tz(env: Mapping[str, str] = os.environ) -> tuple[str, str | None] | None:
     tz = env.get("TZ", "")
     name = tz.removeprefix(":")
     if not name.strip() or name.upper() in ("UTC", "GMT") or POSIX_TZ.match(name):
         return None
-    if any((Path(root) / name).is_file() for root in zoneinfo.TZPATH):
+    if any(_is_file(Path(root) / name) for root in zoneinfo.TZPATH):
         return None
     zones, links = _zone_data()
     if links.get(name) in ("Etc/UTC", "Etc/GMT"):
@@ -302,8 +309,12 @@ def misspelled(env: Mapping[str, str] = os.environ) -> list[tuple[str, str]]:
     return found
 
 
-def renamed(env: Mapping[str, str] = os.environ) -> list[tuple[str, str, str]]:
-    return [(old, new, until) for old, (new, until) in RENAMED.items() if env.get(old, "").strip()]
+def renamed(env: Mapping[str, str] = os.environ) -> list[tuple[str, str, str, bool]]:
+    return [
+        (old, new, until, bool(env.get(new, "").strip()))
+        for old, (new, until) in RENAMED.items()
+        if env.get(old, "").strip()
+    ]
 
 
 def require_server(cfg: Config) -> None:
