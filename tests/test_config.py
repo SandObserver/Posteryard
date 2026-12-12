@@ -174,6 +174,7 @@ def test_regions_fall_back_to_the_us_without_zone_data(monkeypatch: pytest.Monke
         ("GB", ("GB", "Europe/London")),
         ("CET", ("CET", None)),
         ("Mars/Olympus", ("Mars/Olympus", None)),
+        ("a" * 300, ("a" * 300, None)),
         ("Europe", ("Europe", None)),
         ("Europe/London", None),
         (":Europe/London", None),
@@ -233,7 +234,10 @@ def test_every_setting_read_is_a_known_name() -> None:
 
 
 def test_an_old_setting_name_gives_the_new_one() -> None:
-    assert renamed({"PLEX_LIBRARIES": "Movies"}) == [("PLEX_LIBRARIES", "LIBRARIES", "0.13.0")]
+    assert renamed({"PLEX_LIBRARIES": "Movies"}) == [("PLEX_LIBRARIES", "LIBRARIES", "0.13.0", False)]
+    assert renamed({"PLEX_LIBRARIES": "Films", "LIBRARIES": "Movies"}) == [
+        ("PLEX_LIBRARIES", "LIBRARIES", "0.13.0", True)
+    ]
     assert renamed({"LIBRARIES": "Movies", "PLEX_LIBRARIES": " "}) == []
 
 

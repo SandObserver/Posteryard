@@ -376,10 +376,13 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912
         if args.command != "health":
             for name, match in config.misspelled():
                 log.warning("setting not known, ignored", extra={"setting": name, "did_you_mean": match})
-            for old, new, until in config.renamed():
-                log.warning(
-                    f"setting renamed, the old name stops working in {until}", extra={"setting": old, "use": new}
-                )
+            for old, new, until, ignored in config.renamed():
+                if ignored:
+                    log.warning("old setting name ignored, remove it", extra={"setting": old, "use": new})
+                else:
+                    log.warning(
+                        f"setting renamed, the old name stops working in {until}", extra={"setting": old, "use": new}
+                    )
             if unknown := config.unknown_tz():
                 tz, zone = unknown
                 advice = {"did_you_mean": zone} if zone else {"hint": "Use a name such as America/New_York"}
