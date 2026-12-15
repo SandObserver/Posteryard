@@ -22,13 +22,13 @@ SECRETS = (
     "NOTIFY_URLS", "HEARTBEAT_URL",
 )  # fmt: skip
 REMOVED_NTFY = ("NTFY_URL", "NTFY_TOPIC", "NTFY_TOKEN", "NTFY_TOKEN_FILE")
-RENAMED = {"PLEX_LIBRARIES": ("LIBRARIES", "0.13.0")}
+REMOVED = (*REMOVED_NTFY, "PLEX_LIBRARIES")
 NAMES = frozenset({
-    *SECRETS, *(f"{name}_FILE" for name in SECRETS), *REMOVED_NTFY,
+    *SECRETS, *(f"{name}_FILE" for name in SECRETS), *REMOVED,
     "PLEX_URL", "JELLYFIN_URL", "EMBY_URL", "MAINTAINERR_URL", "STREAMING_REGIONS", "TZ", "NETWORK_MARKS",
     "QUALITY_MIN_VIDEO", "QUALITY_MIN_HDR", "QUALITY_MIN_AUDIO", "QUALITY_ACCESSIBILITY", "STATUS_LABELS",
     "EPISODE_THUMBNAILS", "LOGO_LANGUAGES", "PREFER_WORDMARK", "COLLECTION_POSTERS", "SERVICE_COLLECTIONS",
-    "DATA_DIR", "LIBRARIES", "PLEX_LIBRARIES", "DRY_RUN", "ONLY_RATING_KEYS", "SWEEP_MINUTES", "DAILY_AT",
+    "DATA_DIR", "LIBRARIES", "DRY_RUN", "ONLY_RATING_KEYS", "SWEEP_MINUTES", "DAILY_AT",
     "NOTIFY_EVENTS", "LISTEN_PORT", "LOG_LEVEL", "APPLE_ART", "TEXT_CHECK", "LIVE_TV",
 })  # fmt: skip
 
@@ -249,10 +249,12 @@ def load(env: Mapping[str, str] = os.environ) -> Config:
     heartbeat_url = env.get("HEARTBEAT_URL", "").strip()
     if heartbeat_url and not heartbeat_url.startswith(("http://", "https://")):
         raise ConfigError("HEARTBEAT_URL must start with http:// or https://")
-    library_setting = "LIBRARIES" if env.get("LIBRARIES", "").strip() else "PLEX_LIBRARIES"
-    libraries = _list(env, library_setting, "Movies,TV Shows")
+    if env.get("PLEX_LIBRARIES", "").strip():
+        fix = "Remove it" if env.get("LIBRARIES", "").strip() else "Rename it to LIBRARIES and keep its value"
+        raise ConfigError(f"PLEX_LIBRARIES no longer exists. {fix}")
+    libraries = _list(env, "LIBRARIES", "Movies,TV Shows")
     if not libraries:
-        raise ConfigError(f"{library_setting} needs at least one library name")
+        raise ConfigError("LIBRARIES needs at least one library name")
     regions, regions_from = _regions(env)
     return Config(
         tmdb_api_key=tmdb_api_key,
@@ -303,18 +305,10 @@ def misspelled(env: Mapping[str, str] = os.environ) -> list[tuple[str, str]]:
         if name in NAMES or LINKED.search(name):
             continue
         for match in difflib.get_close_matches(name.upper().replace("-", "_"), NAMES, 1, 0.8):
-            current = RENAMED[match][0] if match in RENAMED else match
+            current = "LIBRARIES" if match == "PLEX_LIBRARIES" else match
             if not any(env.get(known, "").strip() for known in (match, current, f"{match}_FILE")):
                 found.append((name, current))
     return found
-
-
-def renamed(env: Mapping[str, str] = os.environ) -> list[tuple[str, str, str, bool]]:
-    return [
-        (old, new, until, bool(env.get(new, "").strip()))
-        for old, (new, until) in RENAMED.items()
-        if env.get(old, "").strip()
-    ]
 
 
 def require_server(cfg: Config) -> None:

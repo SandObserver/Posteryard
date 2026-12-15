@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Removed
+
+- Remove `PLEX_LIBRARIES`. Posteryard now stops at startup when it is set: rename it to `LIBRARIES` and keep its value, or remove it if `LIBRARIES` is already set.
+
 ## [0.12.0] - 2026-12-12
 
 ### Added

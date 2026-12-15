@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from posteryard import config
-from posteryard.config import ConfigError, EpisodeMode, load, misspelled, renamed, require_server, unknown_tz
+from posteryard.config import ConfigError, EpisodeMode, load, misspelled, require_server, unknown_tz
 from posteryard.quality import AudioLevel, Badge, HdrLevel, VideoLevel
 
 
@@ -72,8 +72,8 @@ def test_bad_service_settings(name: str, value: str) -> None:
 
 
 def test_an_empty_library_list_is_rejected() -> None:
-    with pytest.raises(ConfigError, match="PLEX_LIBRARIES"):
-        load({"TMDB_API_KEY": "example", "PLEX_LIBRARIES": " , "})
+    with pytest.raises(ConfigError, match="LIBRARIES needs"):
+        load({"TMDB_API_KEY": "example", "LIBRARIES": " , "})
 
 
 def test_serve_needs_one_server() -> None:
@@ -95,10 +95,12 @@ def test_serve_needs_one_server() -> None:
         require_server(load({**jellyfin, **emby, "EMBY_URL": "http://emby.example:8096"}))
 
 
-def test_libraries_setting_wins_over_the_plex_name() -> None:
-    cfg = load({"TMDB_API_KEY": "example", "LIBRARIES": "Films,Series", "PLEX_LIBRARIES": "Movies"})
-    assert cfg.libraries == ("Films", "Series")
-    assert load({"TMDB_API_KEY": "example", "PLEX_LIBRARIES": "Movies"}).libraries == ("Movies",)
+def test_the_old_library_setting_stops_startup() -> None:
+    with pytest.raises(ConfigError, match="Rename it to LIBRARIES"):
+        load({"TMDB_API_KEY": "example", "PLEX_LIBRARIES": "Movies"})
+    with pytest.raises(ConfigError, match="Remove it"):
+        load({"TMDB_API_KEY": "example", "LIBRARIES": "Films", "PLEX_LIBRARIES": "Movies"})
+    assert load({"TMDB_API_KEY": "example", "LIBRARIES": "Films", "PLEX_LIBRARIES": " "}).libraries == ("Films",)
 
 
 def test_poster_options() -> None:
@@ -231,14 +233,6 @@ def test_every_setting_read_is_a_known_name() -> None:
             read.add(name.value)
     assert len(read) > 30
     assert read <= config.NAMES
-
-
-def test_an_old_setting_name_gives_the_new_one() -> None:
-    assert renamed({"PLEX_LIBRARIES": "Movies"}) == [("PLEX_LIBRARIES", "LIBRARIES", "0.13.0", False)]
-    assert renamed({"PLEX_LIBRARIES": "Films", "LIBRARIES": "Movies"}) == [
-        ("PLEX_LIBRARIES", "LIBRARIES", "0.13.0", True)
-    ]
-    assert renamed({"LIBRARIES": "Movies", "PLEX_LIBRARIES": " "}) == []
 
 
 def test_a_misspelled_old_name_suggests_the_new_one() -> None:
