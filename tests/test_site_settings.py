@@ -28,7 +28,7 @@ CHOICES: dict[str, set[str]] = {
 
 def _read_names() -> set[str]:
     source = (ROOT / "src" / "posteryard" / "config.py").read_text()
-    return set(re.findall(r'"([A-Z][A-Z0-9]*_[A-Z0-9_]+|[A-Z]{4,})"', source)) - set(config.REMOVED_NTFY)
+    return set(re.findall(r'"([A-Z][A-Z0-9]*_[A-Z0-9_]+|[A-Z]{4,})"', source)) - set(config.REMOVED)
 
 
 def _readme_defaults() -> dict[str, str]:

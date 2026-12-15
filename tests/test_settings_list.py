@@ -14,7 +14,7 @@ def _row(env: dict[str, str], name: str) -> str:
 
 def test_every_setting_has_a_row() -> None:
     files = {f"{name}_FILE" for name in config.SECRETS}
-    known = config.NAMES - files - set(config.REMOVED_NTFY) - set(config.RENAMED)
+    known = config.NAMES - files - set(config.REMOVED)
     assert {"TZ", *settings_list.VALUES} == known
 
 

@@ -477,7 +477,7 @@ def test_a_dead_thread_is_unhealthy(tmp_path: Path) -> None:
 def test_no_matching_library_stops_the_pass_and_keeps_records(tmp_path: Path) -> None:
     store = Store(tmp_path / "state.db")
     store.manual("1", "poster", "Example")
-    cfg = config.load({"TMDB_API_KEY": "example", "DATA_DIR": str(tmp_path), "PLEX_LIBRARIES": "Movie"})
+    cfg = config.load({"TMDB_API_KEY": "example", "DATA_DIR": str(tmp_path), "LIBRARIES": "Movie"})
     service = start(cfg, SweepPlex(), store)
     with pytest.raises(LookupError, match="Movie"):
         service.full("daily")

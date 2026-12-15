@@ -93,24 +93,12 @@ def test_a_misspelled_setting_is_named_at_startup(
     assert 'msg="setting not known, ignored" setting=DRYRUN did_you_mean=DRY_RUN' in capsys.readouterr().out
 
 
-def test_an_old_setting_name_is_named_at_startup(
+def test_the_old_library_setting_stops_startup(
     run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("PLEX_LIBRARIES", "Movies")
-    run(["preview"])
-    out = capsys.readouterr().out
-    assert 'msg="setting renamed, the old name stops working in 0.13.0" setting=PLEX_LIBRARIES use=LIBRARIES' in out
-
-
-def test_an_old_setting_name_beside_the_new_one_is_ignored(
-    run: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    monkeypatch.setenv("PLEX_LIBRARIES", "Films")
-    monkeypatch.setenv("LIBRARIES", "Movies")
-    run(["preview"])
-    out = capsys.readouterr().out
-    assert 'msg="old setting name ignored, remove it" setting=PLEX_LIBRARIES use=LIBRARIES' in out
-    assert "setting renamed" not in out
+    assert run(["preview"]) == 2
+    assert "PLEX_LIBRARIES no longer exists. Rename it to LIBRARIES" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
