@@ -10,7 +10,7 @@
   <a href="https://hub.docker.com/r/sandobserver/posteryard"><img alt="Docker Hub" src="https://img.shields.io/badge/docker%20hub-posteryard-2496ED?logo=docker&logoColor=white"></a>
 </p>
 
-<p align="center"><img src="docs/before-after.jpg" alt="Deadpool & Wolverine, Thunderbolts* and Lilo & Stitch, each as the official poster and as rendered by Posteryard with quality badges and a Maintainerr label"></p>
+<p align="center"><img src="docs/before-after.jpg" alt="Ex Machina, The Batman, Superman, Civil War, Whiplash and Deadpool & Wolverine, before and as rendered by Posteryard"></p>
 
 <p align="center"><b><a href="https://posteryard.sandobserver.com">posteryard.sandobserver.com</a></b></p>
 

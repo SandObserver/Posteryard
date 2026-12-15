@@ -21,7 +21,10 @@ HUB_IMAGE = "sandobserver/posteryard"
 MAX_LENGTH = 25000
 GHCR_PAGE = f"https://github.com/{REPO}/pkgs/container/posteryard"
 RELEASES = f"https://github.com/{REPO}/releases"
-BANNER = "Deadpool & Wolverine, Thunderbolts* and Lilo & Stitch, as the official poster and as rendered by Posteryard"
+BANNER = (
+    "Ex Machina, The Batman, Superman, Civil War, Whiplash and Deadpool & Wolverine, "
+    "before and as rendered by Posteryard"
+)
 
 HEADER = f"""# Posteryard
 
