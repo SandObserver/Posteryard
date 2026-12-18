@@ -76,6 +76,11 @@ def test_an_empty_library_list_is_rejected() -> None:
         load({"TMDB_API_KEY": "example", "LIBRARIES": " , "})
 
 
+@pytest.mark.parametrize("blank", ["", " "])
+def test_a_blank_library_list_uses_the_default(blank: str) -> None:
+    assert load({"TMDB_API_KEY": "example", "LIBRARIES": blank}).libraries == ("Movies", "TV Shows")
+
+
 def test_serve_needs_one_server() -> None:
     with pytest.raises(ConfigError, match="Set PLEX_URL and PLEX_TOKEN, or"):
         require_server(load({"TMDB_API_KEY": "example"}))
