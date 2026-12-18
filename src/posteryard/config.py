@@ -252,7 +252,7 @@ def load(env: Mapping[str, str] = os.environ) -> Config:
     if env.get("PLEX_LIBRARIES", "").strip():
         fix = "Remove it" if env.get("LIBRARIES", "").strip() else "Rename it to LIBRARIES and keep its value"
         raise ConfigError(f"PLEX_LIBRARIES no longer exists. {fix}")
-    libraries = _list(env, "LIBRARIES", "Movies,TV Shows")
+    libraries = _list(env, "LIBRARIES") if env.get("LIBRARIES", "").strip() else ("Movies", "TV Shows")
     if not libraries:
         raise ConfigError("LIBRARIES needs at least one library name")
     regions, regions_from = _regions(env)
