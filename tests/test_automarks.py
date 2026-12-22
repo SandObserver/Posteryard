@@ -187,6 +187,30 @@ def test_a_network_logo_is_preferred_over_the_provider_icon(
     assert fetched[-1] == ("/exxen-new.png", "w500")
 
 
+@pytest.mark.parametrize("suffix", [".svg", ".png"])
+def test_an_unusable_network_logo_gives_way_to_the_icon_until_tmdb_replaces_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, suffix: str
+) -> None:
+    fetched: list[str] = []
+
+    def image(path: str, size: str = "original") -> Image.Image:
+        fetched.append(path)
+        return two_colour_logo() if size == "w500" else flat_icon()
+
+    monkeypatch.setattr(Tmdb, "image", staticmethod(image))
+    unusable = min(automarks.UNUSABLE_LOGOS) + suffix
+    tmdb = NetworkTmdb(unusable)
+    choices = MemoryChoices()
+    choices.put_choice(f"mark:net-4405-{automarks._short(unusable)}-v{automarks.VERSION}", {"ok": True})
+    marks = AutoMarks(tmp_path / "marks", choices)
+    assert marks.network(4405, tmdb) is None
+    offer = Offer(5, "Exxen", "/icon.jpg", "TR")
+    assert marks.get(offer, tmdb) == f"auto-5-{automarks._short('/icon.jpg')}-v{automarks.VERSION}"
+    assert fetched == ["/icon.jpg"]
+    tmdb.logo = "/replaced.png"
+    assert marks.get(offer, tmdb) == f"net-4405-{automarks._short('/replaced.png')}-v{automarks.VERSION}"
+
+
 def test_a_new_icon_gives_a_new_mark(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(Tmdb, "image", staticmethod(lambda path: flat_icon()))
     marks = AutoMarks(tmp_path / "marks", MemoryChoices())
