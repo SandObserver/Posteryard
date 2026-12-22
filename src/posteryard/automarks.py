@@ -38,6 +38,23 @@ MAX_THIN = 0.5
 SPECK_AREA = 0.002
 MAX_SPECKS = 15
 NETWORK_SIZE = "w500"
+# TMDB network logos that lose letters or shapes in one colour. A new logo from TMDB has a new path and is tried again.
+UNUSABLE_LOGOS = frozenset({
+    "/CLUL85uVWeBamSt3Ah5IQp8gBf",  # Ketnet
+    "/pfPswjFWYCtwpBm2T7XQXKoIfgi",  # Ketnet Junior
+    "/as9IofVgrJwSQSPi68nXPuoRRxp",  # MAX
+    "/qCnMXkdER5FYvmy2AGSMnAFH9ue",  # atv
+    "/gACQFKK0bYJW4tNcvYjDah9euFh",  # CANAL+ Premium
+    "/zchm9Ut5NFhxkrID36QTXaMaUNZ",  # RTLup
+    "/wVbxJBRSvSdGeLTm4z7WOBgTD1B",  # NPO 3
+    "/6m7tt5SjL5GmN0NgdTVnfpymEZP",  # NPO Start
+    "/oji1XHaTzRyLaXJoR2EWHizZkJS",  # ivi
+    "/9wVcHld7xpIZ5e6CQ3LJyFSiFhz",  # NTV
+    "/pTuF9hTZ5uBymJh15WWYwpBNyqF",  # NRK P3
+    "/nlcRu8gGckTe83evTTtwbM3SCYz",  # VRT 1
+    "/mENCXj5hEbdDn31VueZoQXuZsNJ",  # Azteca 7
+    "/hiI8H4WLDlCtRZQboq4BTdM2KAg",  # KNB
+})  # fmt: skip
 
 
 def _alpha_mark(alpha: np.ndarray, *, strict: bool) -> Image.Image | None:
@@ -237,7 +254,10 @@ class AutoMarks:
         logo = tmdb.network_logo(network)
         if not logo:
             return None
-        png = logo.removesuffix(".svg").removesuffix(".png") + ".png"
+        path = logo.removesuffix(".svg").removesuffix(".png")
+        if path in UNUSABLE_LOGOS:
+            return None
+        png = path + ".png"
         return self._made(f"net-{network}-{_short(logo)}-v{VERSION}", lambda: one_colour(Tmdb.image(png, NETWORK_SIZE)))
 
     def _readable(self, name: str, path: Path) -> bool:

@@ -43,7 +43,7 @@ The streaming service is the first subscription, free or ad-supported offer in `
 
 With `NETWORK_MARKS=true`, a show is marked with its network from TMDB instead: CBS for Tracker, Channel 4 for Taskmaster. A network that is one of the built-in services uses that mark. Any other network gets its TMDB logo in one colour. When TMDB lists several networks, the first one with a usable logo is used, which is not always the main one. A show whose networks have no usable logo keeps its streaming service. Service collections still go by streaming service.
 
-Built-in marks: Netflix, Prime Video, Apple TV, Disney+, HBO Max, Hulu, Paramount+, Peacock, YouTube, Crave, Crunchyroll, Tubi, Pluto TV, Starz, MUBI, Viaplay, Sky, NOW, RTL+, Movistar Plus+, Channel 4 and ADN. Any other service gets its TMDB network logo in one colour, such as Exxen, SkyShowtime, U-NEXT, JioHotstar, BINGE, discovery+ or Shudder. When TMDB has no such logo, or the logo would turn into a block or loose specks in one colour, the mark is cut from the service's TMDB icon. When the icon would too, the poster has no mark.
+Built-in marks: Netflix, Prime Video, Apple TV, Disney+, HBO Max, Hulu, Paramount+, Peacock, YouTube, Crave, Crunchyroll, Tubi, Pluto TV, Starz, MUBI, Viaplay, Sky, NOW, RTL+, Movistar Plus+, Channel 4 and ADN. Any other service gets its TMDB network logo in one colour, such as Exxen, SkyShowtime, U-NEXT, JioHotstar, BINGE, discovery+ or Shudder. When TMDB has no such logo, or the logo would lose its letters or turn into a block or loose specks in one colour, the mark is cut from the service's TMDB icon. When the icon would too, the poster has no mark.
 
 ## Collections
 

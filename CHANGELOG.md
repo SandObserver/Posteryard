@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Remove `PLEX_LIBRARIES`. Posteryard now stops at startup when it is set: rename it to `LIBRARIES` and keep its value, or remove it if `LIBRARIES` is already set.
 
+### Fixed
+
+- Stop using 14 TMDB network logos that lose their letters or shapes in one colour, such as MAX, Ketnet, NPO Start and atv. The show gets its next network's mark or its streaming mark instead, or no mark when neither is usable.
+
 ## [0.12.0] - 2026-12-12
 
 ### Added
