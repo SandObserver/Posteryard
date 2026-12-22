@@ -32,6 +32,8 @@ log = logging.getLogger(__name__)
 # Part of every fingerprint. Change it only when rendered output changes: every image is then re-rendered and
 # re-uploaded. A release that renders the same images keeps it.
 DESIGN_VERSION = "0.4.1"
+# Part of the fingerprint of posters with a written-out title. Change it when only those posters change.
+TEXT_RULE = 2
 MEASURED = f"measured:{DESIGN_VERSION}:"
 # Each cache key family, with the prefixes still in use. Rows of a family under any other prefix are deleted at start.
 CHOICE_FAMILIES: dict[str, tuple[str, ...]] = {
@@ -339,6 +341,7 @@ def _drawn_with(
     drawn: dict[str, Any] = {}
     if text_logo is not None:
         drawn["text_logo"] = text_logo
+        drawn["text_rule"] = TEXT_RULE
         if (family := family_for(text_logo, prefer)) != "Inter":
             drawn["font"] = family
     if dark_bottom:

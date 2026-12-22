@@ -27,7 +27,9 @@ ASSETS = resources.files("posteryard") / "assets"
 # Fonts for scripts Inter lacks, in the order tried. The first one that has every character is used.
 FALLBACKS = (
     "Vazirmatn", "NotoSansHebrew", "NotoSansThai", "NotoSansDevanagari", "Pretendard", "PretendardJP", "NotoSansSC",
-    "NotoSansTC",
+    "NotoSansTC", "NotoSansBengali", "NotoSansTamil", "NotoSansTelugu", "NotoSansKannada", "NotoSansGeorgian",
+    "NotoSansArmenian", "NotoSansEthiopic", "NotoSansMalayalam", "NotoSansGujarati", "NotoSansGurmukhi",
+    "NotoSansSinhala", "NotoSansOriya", "NotoSansKhmer", "NotoSansMyanmar", "NotoSansLao",
 )  # fmt: skip
 HANGUL = ((0x1100, 0x11FF), (0x3130, 0x318F), (0xAC00, 0xD7AF))
 KANA = ((0x3040, 0x30FF), (0x31F0, 0x31FF), (0xFF66, 0xFF9F))

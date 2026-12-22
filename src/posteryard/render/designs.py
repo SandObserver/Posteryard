@@ -388,16 +388,19 @@ def text_logo(title: str, ink: RGB = WHITE, prefer: str = "", rows: int = 2) -> 
     if not face.getlength("".join(words)):
         raise ValueError(f"the title {title!r} has nothing to draw")
     lines = _rows(words, face, rows)
-    width = round(max(face.getlength(row) for row in lines)) + 20
-    height = round(len(lines) * face.size * 1.1) + 20
+    width = round(max(face.getlength(row) for row in lines)) + 2 * TEXT_LOGO_MARGIN
+    height = round(len(lines) * face.size * 1.1) + 2 * TEXT_LOGO_MARGIN
     layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     pen = ImageDraw.Draw(layer)
     for i, row in enumerate(lines):
-        pen.text((width / 2, 10 + (i + 0.5) * face.size * 1.1), row, font=face, fill=(*ink, 255), anchor="mm")
+        middle = TEXT_LOGO_MARGIN + (i + 0.5) * face.size * 1.1
+        pen.text((width / 2, middle), row, font=face, fill=(*ink, 255), anchor="mm")
     return trim(layer)
 
 
 TEXT_LOGO_CANDIDATES = 8
+# Letters with stacked marks, such as Thai and Telugu, reach far outside their row. A small margin cuts them.
+TEXT_LOGO_MARGIN = 100
 # The number of splits grows with the square of the words. A guide title has no length limit.
 TEXT_LOGO_WORDS = 40
 # The canvas grows with the width of the longest row. It must stay far below the container's memory limit.

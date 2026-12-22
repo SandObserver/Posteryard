@@ -7,7 +7,7 @@ import pytest
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from posteryard.quality import Badge
-from posteryard.render import category, designs, lines
+from posteryard.render import category, designs, layers, lines
 from posteryard.render.layers import APPLE_GREEN, NEAR_BLACK, cover, family_for, font_for, luminance, preferred_family
 
 
@@ -180,6 +180,12 @@ def test_a_very_long_guide_title_measures_few_rows() -> None:
 def test_a_title_with_nothing_to_draw_is_refused(title: str) -> None:
     with pytest.raises(ValueError, match="nothing to draw"):
         designs.text_logo(title)
+
+
+def test_marks_above_and_below_the_letters_are_not_cut() -> None:
+    for title in ("Ẩ", "Ợ"):
+        _, top, _, bottom = font_for(title, "Bold", 200).getbbox(title)
+        assert designs.text_logo(title).height == pytest.approx(bottom - top, abs=2)
 
 
 def test_plain_episode_still_has_no_text() -> None:
@@ -366,10 +372,16 @@ def test_category_name_stays_readable_on_white_art() -> None:
         ("Netflix", "Inter"), ("Türk Dizileri", "Inter"), ("Русское кино", "Inter"), ("한국 영화", "Pretendard"),
         ("日本アニメ", "PretendardJP"), ("中国电影", "NotoSansSC"), ("سینمای ایران", "Vazirmatn"),
         ("סרטים ישראליים", "NotoSansHebrew"), ("ภาพยนตร์ไทย", "NotoSansThai"), ("हिंदी फ़िल्में", "NotoSansDevanagari"),
+        ("পথের পাঁচালী", "NotoSansBengali"), ("பொன்னியின் செல்வன்", "NotoSansTamil"), ("బాహుబలి", "NotoSansTelugu"),
+        ("ದೃಶ್ಯ", "NotoSansKannada"), ("მონანიება", "NotoSansGeorgian"), ("Նռան գույնը", "NotoSansArmenian"),
+        ("ጤዛ", "NotoSansEthiopic"), ("ദൃശ്യം", "NotoSansMalayalam"), ("છેલ્લો", "NotoSansGujarati"),
+        ("ਪੰਜਾਬ", "NotoSansGurmukhi"), ("සිංහල", "NotoSansSinhala"), ("ଓଡ଼ିଆ", "NotoSansOriya"),
+        ("ខ្មែរ", "NotoSansKhmer"), ("မြန်မာ", "NotoSansMyanmar"), ("ລາວ", "NotoSansLao"),
     ],
 )  # fmt: skip
 def test_text_gets_a_font_that_has_its_letters(text: str, family: str) -> None:
     assert family_for(text) == family
+    assert all(layers._has(family, char) for char in text)
 
 
 @pytest.mark.parametrize(
