@@ -16,6 +16,7 @@ from posteryard.sources import Sources
 SAME_PICTURE_BITS = 10
 THUMB_CACHE = 256
 FEATURE_CACHE = 64
+FADE_RULE = 2
 
 
 @dataclass
@@ -42,7 +43,7 @@ class Measures:
         prefer: str = "",
     ) -> float:
         text = name + (f"@{prefer}" if prefer else "")
-        key = f"fade:{art}:{logo or text}:{below!r}:{label.text if label else ''}"
+        key = f"fade{FADE_RULE}:{art}:{logo or text}:{below!r}:{label.text if label else ''}"
 
         def measure() -> Mapping[str, Any]:
             image = trim(self.sources.fetch(logo)) if logo else designs.text_logo(name, prefer=prefer)

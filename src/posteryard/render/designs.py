@@ -34,6 +34,7 @@ LOGO_CONTRAST = 4.5
 OWN_COLOUR_CONTRAST = 3.0
 FADE_STEPS = (0.0, 1.0, 1.2, 1.4, 1.6, 1.8)
 FADE_MAX = 0.92
+COLOUR_GAIN = 0.05
 WIDE = (1920, 1080)
 
 LOGO_BOX = (0.66, 0.151)
@@ -239,14 +240,23 @@ def _white_contrast(pixels: np.ndarray, mask: np.ndarray, alpha: float) -> float
     return float(np.percentile((ink + 0.05) / (lum + 0.05), 10))
 
 
+def _colour_share(pixels: np.ndarray, ink: np.ndarray, mask: np.ndarray) -> float:
+    """How much of a logo reads in its own colours."""
+    behind = luminance(pixels[mask])
+    ratio = (np.maximum(ink, behind) + 0.05) / (np.minimum(ink, behind) + 0.05)
+    return float((ratio >= OWN_COLOUR_CONTRAST).mean())
+
+
 def fade_strength(
     art: Image.Image, logo: Image.Image, lines_below: list[lines.Line], label: lines.Label | None = None
 ) -> float:
     """No fade only when the logo, every line and the label read in white on the bare art.
 
-    Captions are drawn translucent, so each line is scored at the alpha it is drawn with.
+    Captions are drawn translucent, so each line is scored at the alpha it is drawn with. Under a logo of several
+    colours the fade then deepens until a deeper one makes little more of the logo read.
     """
     canvas = cover(art, *POSTER).convert("RGBA")
+    colours = not one_colour(logo)
     logo, at, centres = _place_logo(canvas.size, logo, lines_below)
     alphas = _ink_alphas(canvas.size, logo, at, lines_below=lines_below, centres=centres, label=label)
     masks = [alpha > 127 for alpha in alphas]
@@ -255,19 +265,33 @@ def fade_strength(
     drawn = [1.0] + [
         float(np.median(a[m])) / 255 if m.any() else 1.0 for a, m in zip(alphas[1:], masks[1:], strict=True)
     ]
-    for strength in FADE_STEPS:
-        faded = canvas.copy()
+
+    @cache
+    def faded(strength: float) -> np.ndarray:
+        shaded = canvas.copy()
         if strength:
-            faded.alpha_composite(_fade(canvas.size, strength))
-        pixels = np.asarray(faded.convert("RGB"), dtype=np.float32)
+            shaded.alpha_composite(_fade(canvas.size, strength))
+        return np.asarray(shaded.convert("RGB"), dtype=np.float32)
+
+    def reads(strength: float) -> bool:
         checked = len(masks) if strength == 0 else 1
-        if all(
-            _white_contrast(pixels, m, a) >= LOGO_CONTRAST
+        return all(
+            _white_contrast(faded(strength), m, a) >= LOGO_CONTRAST
             for m, a in zip(masks[:checked], drawn[:checked], strict=True)
             if m.any()
-        ):
-            return strength
-    return FADE_STEPS[-1]
+        )
+
+    white = next((s for s in FADE_STEPS if reads(s)), FADE_STEPS[-1])
+    if not colours:
+        return white
+    layer = Image.new("RGBA", canvas.size)
+    layer.alpha_composite(logo, at)
+    solid = np.asarray(layer.getchannel("A")) > 200
+    if not solid.any():
+        return white
+    ink = luminance(np.asarray(layer.convert("RGB"), dtype=np.float32)[solid])
+    enough = _colour_share(faded(FADE_STEPS[-1]), ink, solid) - COLOUR_GAIN
+    return next(s for s in FADE_STEPS if s >= white and _colour_share(faded(s), ink, solid) >= enough)
 
 
 def tile_poster(  # noqa: PLR0913
