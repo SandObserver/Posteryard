@@ -701,6 +701,8 @@ def art_candidates(ctx: Context, item: Item, *, next_art: bool = False) -> list[
         number = int(item.get("index", 0))
         source, own = _season_posters(ctx, title, number)
         group = f"{source} {_season_label(number).lower()} posters"
+        if next_art:
+            return [(group, own[:POOL_SIZE]), *_next_art_groups(ctx.sources.art_order(title))]
         pool = ctx.sources.images("tv", title.tmdb_id).textless_art()[:POOL_SIZE]
         return [(group, own[:MAX_CANDIDATES]), ("TMDB series art", pool)]
     if kind not in ("movie", "show"):

@@ -199,3 +199,23 @@ def test_season_on_show_art_lists_the_show_art(store: Store, monkeypatch: pytest
     text = "\n".join(why.lines("Example Show · Season 2", result))
     assert "Show art from Apple TV" in text
     assert "1680x3636nr.jpg  200x300  Apple TV  used" in text
+
+
+def test_season_after_art_next_lists_the_art_it_walked(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(apple, "find", lambda kind, details, region: APPLE_URL)
+    ctx = context([ref("/textless.jpg", None)])
+    ctx.server = ShowServer()
+    ctx.settings.apple_region = "CA"
+    season_posters = Images([ref("/textless2.jpg", None)], [], [])
+    monkeypatch.setattr(tmdb_of(ctx), "season_images", lambda show_id, season: season_posters)
+    skip = overrides.Override(skip=frozenset({"/textless2.jpg"}))
+    ctx.sources.overrides = lambda key: skip if key == "11" else None
+    result = why.report(ctx, SEASON, store)
+    assert result.art == APPLE_URL
+    groups = {name: [(c.ref.path, c.reason) for c in candidates] for name, candidates in result.groups}
+    assert groups == {
+        "TMDB season 1 posters": [("/textless2.jpg", None)],
+        "TMDB posters": [("/textless.jpg", "same picture as the show")],
+        "Apple TV art": [(APPLE_URL, None)],
+    }
+    assert result.unchecked == ["TMDB backdrops"]
