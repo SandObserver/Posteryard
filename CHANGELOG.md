@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Draw a written-out title in Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia, Sinhala, Khmer, Burmese, Lao, Georgian, Armenian and Amharic. The poster had no title before.
 - Stop cutting off the tops and bottoms of tall letters in a written-out title, such as in Thai, Hindi and Arabic.
 - Draw Live TV cards and service collection posters again when the way their written-out title is drawn changes, so a blank or cut title from an older version is replaced.
+- List the art that `art next` went through when `why` is run on a season, including Apple TV and fanart.tv art.
 
 ## [0.12.0] - 2026-12-12
 

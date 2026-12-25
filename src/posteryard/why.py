@@ -55,8 +55,8 @@ def report(ctx: pipeline.Context, item: Item, store: Store) -> Report:
 def _mark_season_art(ctx: pipeline.Context, item: Item, result: Report) -> None:
     if result.groups:
         neighbours = pipeline.season_neighbours(ctx, item)
-        group, candidates = result.groups[0]
-        result.groups[0] = (group, [_marked(ctx, candidate, result.art, neighbours) for candidate in candidates])
+        for at, (group, candidates) in enumerate(result.groups if result.skipped else result.groups[:1]):
+            result.groups[at] = (group, [_marked(ctx, candidate, result.art, neighbours) for candidate in candidates])
     if all(c.ref.path != result.art for _, candidates in result.groups for c in candidates):
         width, height = ctx.sources.load(result.art).size
         ref = ImageRef(result.art, None, width, height, 0.0, 0)
