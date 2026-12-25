@@ -344,6 +344,27 @@ def test_the_fade_stays_when_a_line_or_label_would_not_read() -> None:
     assert designs.fade_strength(banded(0.79, 0.825), logo(), []) == 0.0
 
 
+def two_colours(left: tuple[int, int, int], right: tuple[int, int, int]) -> Image.Image:
+    image = Image.new("RGBA", (600, 120), (*left, 255))
+    image.paste((*right, 255), (300, 0, 600, 120))
+    return image
+
+
+def test_the_fade_deepens_until_a_logo_of_several_colours_reads() -> None:
+    grey = art(colour=(100, 100, 100))
+    red = two_colours((255, 255, 255), (230, 30, 30))
+    assert not designs.one_colour(red)
+    assert designs.fade_strength(grey, logo(), []) == 0.0
+    assert designs.fade_strength(grey, red, []) >= 1.0
+    assert designs.fade_strength(art(colour=(10, 10, 10)), red, []) == 0.0
+
+
+def test_dark_parts_of_a_logo_that_never_read_do_not_deepen_the_fade() -> None:
+    dark = two_colours((255, 255, 255), (60, 0, 0))
+    assert not designs.one_colour(dark)
+    assert designs.fade_strength(art(colour=(20, 20, 20)), dark, []) == 0.0
+
+
 def test_the_fade_deepens_until_a_white_logo_reads() -> None:
     assert designs.fade_strength(art(colour=(255, 255, 255)), logo(), []) >= 1.0
     strong, weak = tile(colour=(255, 255, 255), fade=1.8), tile(colour=(255, 255, 255))
