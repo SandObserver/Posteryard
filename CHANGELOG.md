@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Stop using 14 TMDB network logos that lose their letters or shapes in one colour, such as MAX, Ketnet, NPO Start and atv. The show gets its next network's mark or its streaming mark instead, or no mark when neither is usable.
 - Draw a written-out title in Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia, Sinhala, Khmer, Burmese, Lao, Georgian, Armenian and Amharic. The poster had no title before.
 - Stop cutting off the tops and bottoms of tall letters in a written-out title, such as in Thai, Hindi and Arabic.
+- Draw Live TV cards and service collection posters again when the way their written-out title is drawn changes, so a blank or cut title from an older version is replaced.
 
 ## [0.12.0] - 2026-12-12
 

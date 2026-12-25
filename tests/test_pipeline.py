@@ -517,6 +517,15 @@ def test_collections_take_art_from_their_newest_member() -> None:
     assert pipeline.plan_item(ctx, {"ratingKey": "9", "type": "collection", "title": "Empty"}) == []
 
 
+def test_a_channel_tile_records_how_its_written_out_title_is_drawn(monkeypatch: pytest.MonkeyPatch) -> None:
+    ctx = context([ref("/textless.jpg", None)])
+    ctx.server = CollectionPlex()
+    item: Item = {"ratingKey": "7", "type": "collection", "title": "Netflix"}
+    assert "text_rule" not in pipeline.plan_item(ctx, item)[0].inputs
+    monkeypatch.setattr(ctx.sources, "logo", lambda title, dark=False: None)
+    assert pipeline.plan_item(ctx, item)[0].inputs["text_rule"] == pipeline.TEXT_RULE
+
+
 class FakeFanart(Fanart):
     def __init__(self) -> None:
         super().__init__("example")

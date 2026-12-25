@@ -268,6 +268,16 @@ def test_plan_prefers_tmdb_then_the_guide_picture_then_a_title_card(tmp_path: Pa
     assert picture.draw().size == titled.draw().size == (1000, 1500)
 
 
+def test_cards_record_the_text_rule_and_the_font_of_the_title(tmp_path: Path) -> None:
+    live, _, _ = build(tmp_path, [])
+    for title, font in (("Bulletin", None), ("தமிழ் செய்திகள்", "NotoSansTamil")):
+        for thumb, design in (("", "live-frosted"), ("https://img.example/talk.jpg", "live-picture")):
+            plan = live.plan(guide_shows(GUIDE, [airing(title, "a", thumb=thumb)])[0], fetch)
+            assert plan.inputs["design"] == design
+            assert plan.inputs["text_rule"] == pipeline.TEXT_RULE
+            assert plan.inputs.get("font") == font
+
+
 def test_a_tmdb_match_without_art_falls_back_to_the_guide_picture(tmp_path: Path) -> None:
     live, _, tmdb = build(tmp_path, [])
     tmdb.posters, tmdb.backdrops = [], []

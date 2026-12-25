@@ -448,16 +448,19 @@ class LiveTv:
             raise LeftAloneError(show.title)
         use_picture = plan is None and not placeholder
         picture = self._image(self._fetch, show.picture, show, "guide picture") if use_picture else None
+        text = shown(show.title)
+        written = pipeline.written_title(text)
         if plan is None and picture is not None:
             plan = pipeline.Plan(
-                key, "poster", show.title, {**base, "design": "live-picture", "picture": show.picture},
-                lambda: livetv.picture_card(picture, designs.text_logo(shown(show.title), rows=3)),
+                key, "poster", show.title, {**base, **written, "design": "live-picture", "picture": show.picture},
+                lambda: livetv.picture_card(picture, designs.text_logo(text, rows=3)),
                 [f"picture from the guide {http.redact(show.picture)}"],
             )  # fmt: skip
         if plan is None:
             return pipeline.Plan(
-                key, "poster", show.title, {**base, "design": "live-frosted" if logo else "live-title", "logo": logo},
-                lambda: livetv.title_card(mark, designs.text_logo(shown(show.title), rows=3)),
+                key, "poster", show.title,
+                {**base, **written, "design": "live-frosted" if logo else "live-title", "logo": logo},
+                lambda: livetv.title_card(mark, designs.text_logo(text, rows=3)),
                 [f"channel logo {http.redact(logo)}" if logo else "no channel logo"],
             )  # fmt: skip
         plan.inputs.update(live=livetv.LIVE_VERSION, channel_logo=logo)

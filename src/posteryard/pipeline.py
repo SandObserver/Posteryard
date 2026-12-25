@@ -32,7 +32,7 @@ log = logging.getLogger(__name__)
 # Part of every fingerprint. Change it only when rendered output changes: every image is then re-rendered and
 # re-uploaded. A release that renders the same images keeps it.
 DESIGN_VERSION = "0.4.1"
-# Part of the fingerprint of posters with a written-out title. Change it when only those posters change.
+# Part of the fingerprint of every image with a written-out title. Change it when only those images change.
 TEXT_RULE = 2
 MEASURED = f"measured:{DESIGN_VERSION}:"
 # Each cache key family, with the prefixes still in use. Rows of a family under any other prefix are deleted at start.
@@ -334,6 +334,12 @@ def _bottom_ink(  # noqa: PLR0913
     return logo, False, False
 
 
+def written_title(text: str, prefer: str = "") -> dict[str, Any]:
+    """Plan inputs of an image that draws `text` with `designs.text_logo`."""
+    family = family_for(text, prefer)
+    return {"text_rule": TEXT_RULE, **({"font": family} if family != "Inter" else {})}
+
+
 def _drawn_with(
     text_logo: str | None, dark_bottom: bool, dark_corner: bool, fade: float, prefer: str = ""
 ) -> dict[str, Any]:
@@ -341,9 +347,7 @@ def _drawn_with(
     drawn: dict[str, Any] = {}
     if text_logo is not None:
         drawn["text_logo"] = text_logo
-        drawn["text_rule"] = TEXT_RULE
-        if (family := family_for(text_logo, prefer)) != "Inter":
-            drawn["font"] = family
+        drawn.update(written_title(text_logo, prefer))
     if dark_bottom:
         drawn["ink"] = "dark"
     if dark_corner:
@@ -640,8 +644,8 @@ def collection(ctx: Context, item: Item) -> list[Plan]:
         inputs = {"design": "channel", "art": art_path, "logo": logo, "featured": title.name, "service": service}
         if band not in (designs.CHANNEL_DEFAULT_BAND, *designs.CHANNEL_BANDS.values()):
             inputs["band"] = "#{:02x}{:02x}{:02x}".format(*band[0])
-        if not logo and (family := family_for(title.name, title.font)) != "Inter":
-            inputs["font"] = family
+        if not logo:
+            inputs.update(written_title(title.name, title.font))
         return [Plan(key, "poster", name, inputs, channel, [f"art of {title.name} from {art_source(art_path)}"])]
 
     def tile() -> Image.Image:
