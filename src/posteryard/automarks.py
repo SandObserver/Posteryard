@@ -232,6 +232,14 @@ def _short(source: str) -> str:
     return hashlib.sha256(source.encode()).hexdigest()[:8]
 
 
+UNUSABLE_MARKS = frozenset(_short(logo + suffix) for logo in UNUSABLE_LOGOS for suffix in (".svg", ".png"))
+
+
+def unusable(mark: str) -> bool:
+    """Whether a stored mark was made from a logo that is no longer used."""
+    return mark.startswith("net-") and mark.split("-")[2] in UNUSABLE_MARKS
+
+
 class AutoMarks:
     """A mark's name holds its TMDB logo, so a new logo gives a new name and the posters render again."""
 

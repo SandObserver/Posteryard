@@ -19,7 +19,7 @@ from posteryard.artwork import (
     remember,
 )
 from posteryard.config import EpisodeMode
-from posteryard.measures import Measures
+from posteryard.measures import FADE_RULE, Measures
 from posteryard.render import category, designs, lines
 from posteryard.render.layers import NEAR_BLACK, WHITE, family_for, trim
 from posteryard.server import Item, MediaServer, Target, external_ids, tmdb_id
@@ -32,12 +32,11 @@ log = logging.getLogger(__name__)
 # Part of every fingerprint. Change it only when rendered output changes: every image is then re-rendered and
 # re-uploaded. A release that renders the same images keeps it.
 DESIGN_VERSION = "0.4.1"
-# Part of the fingerprint of every image with a written-out title. Change it when only those images change.
-TEXT_RULE = 2
 MEASURED = f"measured:{DESIGN_VERSION}:"
 # Each cache key family, with the prefixes still in use. Rows of a family under any other prefix are deleted at start.
 CHOICE_FAMILIES: dict[str, tuple[str, ...]] = {
     "measured:": (MEASURED,),
+    f"{MEASURED}fade": (f"{MEASURED}fade{FADE_RULE}:",),
     "poster-": ("poster-hash:",),
     "same-details:": (f"same-details:{similar.FEATURE_RULE}:",),
     "same-thumb:": (f"same-thumb:{similar.THUMB_RULE}:",),
@@ -337,7 +336,7 @@ def _bottom_ink(  # noqa: PLR0913
 def written_title(text: str, prefer: str = "") -> dict[str, Any]:
     """Plan inputs of an image that draws `text` with `designs.text_logo`."""
     family = family_for(text, prefer)
-    return {"text_rule": TEXT_RULE, **({"font": family} if family != "Inter" else {})}
+    return {"text_rule": designs.TEXT_RULE, **({"font": family} if family != "Inter" else {})}
 
 
 def _drawn_with(
@@ -652,6 +651,8 @@ def collection(ctx: Context, item: Item) -> list[Plan]:
         return category.category_tile(ctx.sources.fetch(art_path), name)
 
     inputs = {"design": "category", "art": art_path, "title": name, "palette": category.palette_for(name)}
+    if (family := family_for(name)) != "Inter":
+        inputs["font"] = family
     return [Plan(key, "poster", name, inputs, tile, [f"art of {title.name} from {art_source(art_path)}"])]
 
 

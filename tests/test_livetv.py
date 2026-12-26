@@ -274,7 +274,7 @@ def test_cards_record_the_text_rule_and_the_font_of_the_title(tmp_path: Path) ->
         for thumb, design in (("", "live-frosted"), ("https://img.example/talk.jpg", "live-picture")):
             plan = live.plan(guide_shows(GUIDE, [airing(title, "a", thumb=thumb)])[0], fetch)
             assert plan.inputs["design"] == design
-            assert plan.inputs["text_rule"] == pipeline.TEXT_RULE
+            assert plan.inputs["text_rule"] == designs.TEXT_RULE
             assert plan.inputs.get("font") == font
 
 
