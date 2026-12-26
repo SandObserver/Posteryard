@@ -12,7 +12,7 @@ from PIL import Image
 
 from posteryard import apple, custom_art, http, ocr, services
 from posteryard.artwork import UNCHECKED, ChoiceCache, MemoryChoices, Picked, Picker
-from posteryard.automarks import AutoMarks
+from posteryard.automarks import AutoMarks, unusable
 from posteryard.config import Config
 from posteryard.fanart import Fanart, FanartImages, is_fanart
 from posteryard.overrides import Override
@@ -397,7 +397,7 @@ class Sources:
     def service_mark(self, collection_name: str) -> str | None:
         for base in sorted(services.collection_bases(collection_name)):
             hit = self.choices.get_choice(f"service-mark:{services.network_key(base)}")
-            if hit and hit.get("mark"):
+            if hit and hit.get("mark") and not unusable(str(hit["mark"])):
                 return str(hit["mark"])
         return None
 

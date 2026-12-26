@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from posteryard import apple, overrides, pipeline, services, sources
+from posteryard import apple, automarks, overrides, pipeline, services, sources
 from posteryard import http as posteryard_http
 from posteryard.artwork import MemoryChoices
 from posteryard.automarks import AutoMarks
@@ -523,7 +523,25 @@ def test_a_channel_tile_records_how_its_written_out_title_is_drawn(monkeypatch: 
     item: Item = {"ratingKey": "7", "type": "collection", "title": "Netflix"}
     assert "text_rule" not in pipeline.plan_item(ctx, item)[0].inputs
     monkeypatch.setattr(ctx.sources, "logo", lambda title, dark=False: None)
-    assert pipeline.plan_item(ctx, item)[0].inputs["text_rule"] == pipeline.TEXT_RULE
+    assert pipeline.plan_item(ctx, item)[0].inputs["text_rule"] == designs.TEXT_RULE
+
+
+def test_a_category_tile_records_only_a_font_other_than_the_default() -> None:
+    ctx = context([ref("/textless.jpg", None)])
+    ctx.server = CollectionPlex()
+    item: Item = {"ratingKey": "8", "type": "collection", "title": "ქართული კინო"}
+    assert pipeline.plan_item(ctx, item)[0].inputs["font"] == "NotoSansGeorgian"
+    assert "font" not in pipeline.plan_item(ctx, {**item, "title": "Drama"})[0].inputs
+
+
+@pytest.mark.parametrize("suffix", [".svg", ".png"])
+def test_a_collection_ignores_a_stored_mark_from_an_unusable_logo(suffix: str) -> None:
+    ctx = context([ref("/textless.jpg", None)])
+    logo = automarks._short(min(automarks.UNUSABLE_LOGOS) + suffix)
+    ctx.sources._remember_mark("NPO Start", f"net-6151-{logo}-v1")
+    assert ctx.sources.service_mark("NPO Start") is None
+    ctx.sources._remember_mark("NPO Start", f"net-6151-{automarks._short('/new.svg')}-v1")
+    assert ctx.sources.service_mark("NPO Start") is not None
 
 
 class FakeFanart(Fanart):
@@ -1004,6 +1022,26 @@ def test_start_up_cleaning_keeps_every_choice_in_use() -> None:
     families = pipeline.CHOICE_FAMILIES.items()
     dropped = [k for k in choices.keys for f, keep in families if k.startswith(f) and not k.startswith(keep)]
     assert choices.keys and dropped == []
+
+
+def test_start_up_cleaning_drops_fades_measured_under_an_older_rule() -> None:
+    old = f"{pipeline.MEASURED}fade:/a.jpg:/logo.png:[]:"
+    assert any(old.startswith(f) and not old.startswith(keep) for f, keep in pipeline.CHOICE_FAMILIES.items())
+
+
+def test_a_new_text_rule_measures_a_written_out_title_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    ctx = context([ref("/textless.jpg", None)])
+    measured: list[str] = []
+
+    def reads(*args: Any) -> bool:
+        measured.append("ink")
+        return False
+
+    monkeypatch.setattr(designs, "dark_logo_reads", reads)
+    for rule in (1, 1, 2):
+        monkeypatch.setattr(designs, "TEXT_RULE", rule)
+        ctx.measures.dark_reads("/textless.jpg", None, "Example", [], label=None)
+    assert measured == ["ink", "ink"]
 
 
 SHOW: Item = {"ratingKey": "1", "title": "Example Show", "Guid": [{"id": "tmdb://42"}], "type": "show"}

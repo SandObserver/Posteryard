@@ -19,6 +19,10 @@ FEATURE_CACHE = 64
 FADE_RULE = 2
 
 
+def _written(name: str) -> str:
+    return f"text{designs.TEXT_RULE}:{name}"
+
+
 @dataclass
 class Measures:
     sources: Sources
@@ -42,7 +46,7 @@ class Measures:
         label: lines.Label | None,
         prefer: str = "",
     ) -> float:
-        text = name + (f"@{prefer}" if prefer else "")
+        text = _written(name) + (f"@{prefer}" if prefer else "")
         key = f"fade{FADE_RULE}:{art}:{logo or text}:{below!r}:{label.text if label else ''}"
 
         def measure() -> Mapping[str, Any]:
@@ -67,7 +71,7 @@ class Measures:
         label: lines.Label | None,
         prefer: str = "",
     ) -> bool:
-        key = f"dark-ink:{art}:{logo or name}:{prefer}:{below!r}:{label.text if label else ''}"
+        key = f"dark-ink:{art}:{logo or _written(name)}:{prefer}:{below!r}:{label.text if label else ''}"
 
         def measure() -> Mapping[str, Any]:
             image = trim(self.sources.fetch(logo)) if logo else designs.text_logo(name, prefer=prefer)

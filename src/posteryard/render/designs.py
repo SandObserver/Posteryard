@@ -422,6 +422,9 @@ def text_logo(title: str, ink: RGB = WHITE, prefer: str = "", rows: int = 2) -> 
     return trim(layer)
 
 
+# Part of the fingerprint and the stored measurements of every image with a `text_logo` title. Change it when its output
+# changes.
+TEXT_RULE = 2
 TEXT_LOGO_CANDIDATES = 8
 # Letters with stacked marks, such as Thai and Telugu, reach far outside their row. A small margin cuts them.
 TEXT_LOGO_MARGIN = 100
