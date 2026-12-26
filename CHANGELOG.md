@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-26
+
 ### Removed
 
 - Remove `PLEX_LIBRARIES`. Posteryard now stops at startup when it is set: rename it to `LIBRARIES` and keep its value, or remove it if `LIBRARIES` is already set.
@@ -601,7 +603,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Add the `posteryard forget` command.
 - Add the Docker image.
 
-[Unreleased]: https://github.com/SandObserver/Posteryard/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/SandObserver/Posteryard/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/SandObserver/Posteryard/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/SandObserver/Posteryard/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/SandObserver/Posteryard/compare/v0.10.6...v0.11.0
 [0.10.6]: https://github.com/SandObserver/Posteryard/compare/v0.10.5...v0.10.6
